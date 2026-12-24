@@ -216,5 +216,5 @@ function loop(now) {
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
 setLang(pref);
-setTimeout(() => body.classList.add('pronto'), 3600); setInterval(count, 1000); requestAnimationFrame(loop);
+setTimeout(() => body.classList.add('pronto'), 5600); setInterval(count, 1000); requestAnimationFrame(loop);
 })();

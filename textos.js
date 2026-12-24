@@ -6,7 +6,7 @@
 window.FESTA = {
   dia: '2027-08-21',
   // Coluna das horas no painel de partidas (até 8 letras). A primeira hora comanda a contagem decrescente.
-  horas: ['12:00', '13:00', 'OPEN BAR', 'DELAYED'],
+  horas: ['12:30', '13:30', 'OPEN BAR', 'DELAYED'],
   hoteis: [
     { nome: 'TRYP Leiria', morada: ['R. do Arrabalde da Ponte', '2415-520 Leiria'], site: 'https://www.trypleiria.com/' },
     { nome: 'B&B HOTEL Leiria Fátima', morada: ['R. Carlos Leonel Sousa Caiado', '2400-449 Leiria'], site: 'https://www.hotel-bb.com/pt/hotel/leiria' }
