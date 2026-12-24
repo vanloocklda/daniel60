@@ -35,19 +35,27 @@ function setLang(l) {
   ROTAS.setText({ countries: T.countries }, { lis: { pt: 'Lisboa', en: 'Lisbon', de: 'Lissabon', it: 'Lisbona' }[lang], opo: 'Porto' });
   $('#mapLink').href = F.mapa; $('#hotelLink').href = F.hoteis;
   $('#photoLink').href = 'https://wa.me/?text=' + encodeURIComponent(T.photosMsg);
-  $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal');
+  $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal', T.rows.map((r, i) => `${F.horas[i]} ${r}`).join('\n'));
   $('#diet').placeholder = T.fDietPh; ['s1', 's2', 's3'].forEach(i => $('#' + i).placeholder = T.fSongPh);
   $('#prev').ariaLabel = T.prev; $('#next').ariaLabel = T.next;
   board(); crate(); pile(); renderExtra(); picks(); syncPlay(); legNow = -1; update();
 }
-const gcal = (a, b, t, loc) => `https://calendar.google.com/calendar/render?action=TEMPLATE&dates=${a}/${b}&text=${encodeURIComponent(t)}&location=${encodeURIComponent(loc)}`;
+const gcal = (a, b, t, loc, more = '') => `https://calendar.google.com/calendar/render?action=TEMPLATE&dates=${a}/${b}&text=${encodeURIComponent(t)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(more)}`;
 
 /* ---------- painel de partidas ---------- */
-const ABC = 'ABCDEFGHIJKLMNOPRSTUVZ0123456789';
+const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-'; // a ordem das palhetas, como num painel Solari
 class Flap { // uma palheta que vira
-  constructor() { this.e = el('span', 'flap'); this.c = ' '; this.e.innerHTML = '<b class="t"></b><b class="u"></b><i class="ft"></i><i class="fu"></i>'; [this.t, this.u, this.ft, this.fu] = this.e.children; this.put(' '); }
-  put(c) { for (const x of [this.t, this.u, this.ft, this.fu]) x.dataset.c = c; this.c = c; }
-  set(c) { if (c === this.c) return; const o = this.c; this.c = c; if (calm) return this.put(c); this.e.classList.remove('go'); this.t.dataset.c = c; this.u.dataset.c = o; this.ft.dataset.c = o; this.fu.dataset.c = c; void this.e.offsetWidth; this.e.classList.add('go'); clearTimeout(this.h); this.h = setTimeout(() => { this.put(c); this.e.classList.remove('go'); }, 360); }
+  constructor() { this.e = el('span', 'flap'); this.e.innerHTML = '<b class="t"></b><b class="u"></b><i class="ft"></i><i class="fu"></i>'; [this.t, this.u, this.ft, this.fu] = this.e.children; this.an = []; this.put(' '); }
+  put(c) { this.an.forEach(a => a.cancel()); this.an = []; for (const x of [this.t, this.u, this.ft, this.fu]) x.dataset.c = c; this.c = c; }
+  set(c, ms = 340) {
+    if (c === this.c) return; const o = this.c; this.put(o); this.c = c; if (calm) return this.put(c); this.t.dataset.c = this.fu.dataset.c = c;
+    const k = ms * .47, f = this.ft.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-90deg)' }], { duration: k, easing: 'ease-in', fill: 'forwards' }), g = this.fu.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0)' }], { duration: ms - k, delay: k, easing: 'ease-out', fill: 'both' });
+    this.an = [f, g]; g.onfinish = () => { if (this.an[1] === g) this.put(c); };
+  }
+  roll(to, wait, steps) { // passa pelas letras vizinhas até parar na certa
+    clearTimeout(this.h); if (calm) return this.put(to); const base = to.normalize('NFD')[0], n = DRUM.length, i = Math.max(0, DRUM.indexOf(base)), seq = []; for (let k = steps; k > 0; k--) seq.push(DRUM[((i - k) % n + n) % n]); seq.push(to);
+    const step = () => { const c = seq.shift(); this.set(c, seq.length ? 78 : 170); if (seq.length) this.h = setTimeout(step, 80); }; this.h = setTimeout(step, wait);
+  }
 }
 const cd = [['days', 3], ['hours', 2], ['mins', 2], ['secs', 2]].map(([k, n]) => { const d = el('div'), s = el('span'), sm = el('small'); const f = Array.from({ length: n }, () => { const x = new Flap(); s.append(x.e); return x; }); d.append(s, sm); $('#cd').append(d); return { k, n, f, sm }; });
 // meia-noite de 21 de agosto em Portugal continental (UTC+1 no verão), ou a primeira hora marcada
@@ -55,21 +63,18 @@ const first = F.horas.find(h => /^\d\d:\d\d$/.test(h)) || '00:00', GOAL = Date.p
 function count() {
   const ms = Math.max(0, GOAL - Date.now()), s = Math.floor(ms / 1e3), v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   cd.forEach((c, i) => String(v[i]).padStart(c.n, '0').slice(-c.n).split('').forEach((ch, j) => c.f[j].set(ch)));
-  $('#lps').textContent = ms ? T.lps.replace('{n}', Math.floor(s / 2400).toLocaleString({ pt: 'pt-PT', en: 'en-GB', de: 'de-DE', it: 'it-IT' }[lang])) : '';
   $('#cdlabel').textContent = ms ? T.left : Date.now() - GOAL < 864e5 ? T.today : T.over;
 }
-let boardSeen = false; const rowEls = [];
+let boardSeen = false, boardOn = false; const rowEls = [];
 function board() {
   cd.forEach(c => c.sm.textContent = T[c.k]);
-  if (!rowEls.length) T.rows.forEach((_, i) => { const li = el('li'), tm = el('div', 'txt tm'), nm = el('div', 'txt'), st = el('span', 'st'); for (let k = 0; k < 5; k++) tm.append(el('span')); for (let k = 0; k < 14; k++) nm.append(el('span')); li.append(tm, nm, st); $('#rows').append(li); rowEls.push({ tm, nm, st, li }); });
-  T.rows.forEach((r, i) => { const e = rowEls[i]; e.li.setAttribute('aria-label', `${F.horas[i]} ${r}, ${T.status[i]}`); e.st.textContent = /\d/.test(F.horas[i]) && i < 3 ? '' : T.status[i]; spin(e.tm, F.horas[i].padEnd(5), i); spin(e.nm, r.padEnd(14), i); });
-  $('#news').replaceChildren(...T.news.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); count();
+  if (!rowEls.length) T.rows.forEach(() => { const li = el('li'), mk = (n, cls) => { const d = el('div', cls), f = Array.from({ length: n }, () => { const x = new Flap(); d.append(x.e); return x; }); li.append(d); return f; }; $('#rows').append(li); rowEls.push({ li, tm: mk(8, 'txt tm'), nm: mk(12, 'txt') }); });
+  T.rows.forEach((r, i) => rowEls[i].li.setAttribute('aria-label', `${F.horas[i]}, ${r}`)); if (boardSeen) flip();
+  $('.under').hidden = !T.news.length; $('#news').replaceChildren(...T.news.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); count();
 }
-function spin(box, str, row) {
-  [...box.children].forEach((s, i) => { clearInterval(s._h); const to = str[i] || ' '; if (calm) return s.textContent = to; if (!boardSeen) return s.textContent = ' ';
-    let n = (to === ' ' ? 2 : 5) + Math.floor(i * .8) + row * 2; s._h = setInterval(() => { if (--n <= 0) { s.textContent = to; clearInterval(s._h); } else s.textContent = ABC[Math.random() * ABC.length | 0]; }, 48); });
-}
-new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { boardSeen = true; o.disconnect(); T && board(); } }, { threshold: .35 }).observe($('.panel'));
+function flip() { T.rows.forEach((r, i) => { const e = rowEls[i], str = F.horas[i].padEnd(8) + r.padEnd(12); [...e.tm, ...e.nm].forEach((f, j) => f.roll(str[j] || ' ', i * 130 + j * 22, 6 + (j * 7 + i * 5) % 6)); }); }
+new IntersectionObserver(e => { boardOn = e[0].isIntersecting; if (boardOn && !boardSeen) { boardSeen = true; T && flip(); } }, { threshold: .3 }).observe($('.panel'));
+setInterval(() => { if (boardOn && !document.hidden && !calm) flip(); }, 15000); // o painel volta a virar de 15 em 15 segundos
 
 /* ---------- parte reservada (só aparece a quem tem a chave) ---------- */
 function renderExtra() {
@@ -87,11 +92,17 @@ function renderExtra() {
 /* ---------- mapa ---------- */
 const R = $('.routes'), odo = $('#odo'); let legNow = -1, mapOn = false;
 for (let i = 0; i < 4; i++) { const s = el('span'), d = el('i', '', '0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0'); s.append(d); odo.append(s); }
-ROTAS.init($('#mapa'));
-new IntersectionObserver(e => mapOn = e[0].isIntersecting, { rootMargin: '10%' }).observe(R);
-function map(t) {
-  const r = R.getBoundingClientRect(), p = calm ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-  ROTAS.frame(p, calm ? 0 : t); const l = ROTAS.leg(p); if (l !== legNow) { legNow = l; $('#leg').textContent = T.legs[l]; }
+ROTAS.init($('#mapa')); TAXI.init($('.hero'));
+// Quando o mapa chega ao fim pela primeira vez, a página desce um pouco para mostrar que há mais.
+let nudged = false, hands = 0; ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, () => hands = performance.now(), { passive: true }));
+function nudge() { const r = R.getBoundingClientRect(); if (nudged || calm || performance.now() - hands < 3500 || Math.abs(r.top) > innerHeight * .3) return; nudged = true;
+  const from = scrollY, to = from + r.bottom - innerHeight * .52, s = performance.now(), D = 1500; root.style.scrollBehavior = 'auto';
+  (function step(n) { if (hands > s) { root.style.scrollBehavior = ''; return; } const k = Math.min(1, (n - s) / D), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; scrollTo(0, from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : root.style.scrollBehavior = ''; })(s); }
+let mt = 0; // o mapa anda sozinho quando está à vista e volta ao princípio no fim
+new IntersectionObserver(e => mapOn = e[0].isIntersecting, { threshold: .3 }).observe(R);
+function map(t, dt) {
+  mt += dt; if (mt > 18) nudge(); if (mt > ROTAS.END + .7) mt = 0; $('#mapa').classList.toggle('off', !calm && mt > ROTAS.END);
+  const p = calm ? ROTAS.END - 1 : Math.min(mt, ROTAS.END); ROTAS.frame(p, calm ? 0 : t); const l = ROTAS.leg(p); if (l !== legNow) { legNow = l; $('#leg').textContent = T.legs[l]; }
   const km = ROTAS.km(p); [...odo.children].forEach((s, i) => { const pw = 10 ** (3 - i), d = i === 3 ? km % 10 : Math.floor(km / pw) % 10; s.firstChild.style.transform = `translateY(${-d * 40}px)`; });
 }
 
@@ -217,10 +228,11 @@ function loop(now) {
   const held = grab && moved; if (held && now - grab.t > 60) { grab.v *= .7; }
   const b = DISCO.tick(dt, held && DISCO.on ? Math.abs(grab.v) / 200 : null);
   const ds = scrollY - sy; sy = scrollY; if (!held) { const base = calm ? 0 : DISCO.on || DISCO.rate > .03 ? 200 * Math.max(DISCO.rate, .02) : 14; spin2 += ds * 2.2; spin2 += (base - spin2) * Math.min(1, dt * 3); ang += spin2 * dt; }
+  if (heroOn) { TAXI.frame(dt, DISCO.on, calm); }
   if (heroOn) label.style.transform = `rotate(${ang}deg)`; mini.style.transform = `rotate(${ang}deg)`;
   if (heroOn && (DISCO.on || DISCO.rate > .03)) { hero.style.setProperty('--b', b.toFixed(3)); ball(t, b); lights(t, b); }
   prog.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight))})`;
-  if (mapOn && T) map(t); requestAnimationFrame(loop);
+  if (mapOn && T) map(t, dt); requestAnimationFrame(loop);
 }
 
 /* ---------- arranque ---------- */

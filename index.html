@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f3dfba">
 <meta name="description" content="21.08.2027, Leiria. Good music. Good people.">
-<!-- Pré-visualização no WhatsApp: troca ENDERECO pelo endereço final do site -->
+<!-- Pré-visualização no WhatsApp -->
 <meta property="og:title" content="Daniel, 60. Still Playing.">
 <meta property="og:description" content="21.08.2027, Leiria. Good music. Good people.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://ENDERECO/img/partilha.jpg">
+<meta property="og:image" content="https://vanloocklda.github.io/daniel60/img/partilha.jpg">
 <link rel="icon" href="img/icone.png">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
@@ -28,6 +28,8 @@
     <img class="side l" src="img/castle-day.webp" alt=""><img class="side r" src="img/castle-day.webp" alt="">
     <img class="day" src="img/castle-day.webp" alt="" fetchpriority="high"><img class="night" src="img/castle-night.webp" alt="">
   </div>
+  <canvas class="road" aria-hidden="true"></canvas>
+  <canvas class="taxi" aria-hidden="true"></canvas>
   <canvas class="lights" aria-hidden="true"></canvas>
   <img class="folhas" src="img/folhas.webp" alt="" aria-hidden="true">
 
@@ -50,7 +52,6 @@
   </div>
 
   <div class="when">
-    <p class="hello hand" id="hello" hidden></p>
     <p class="place">LEIRIA</p>
     <p class="d"><span data-t="date1"></span> <span data-t="date2"></span></p>
     <p class="w" data-t="what"></p>
@@ -67,7 +68,7 @@
       <div class="cd" id="cd" role="timer" aria-live="off"></div>
       <ul class="rows" id="rows"></ul>
     </div>
-    <div class="under"><p class="lps" id="lps"></p><div class="news"><h3 data-t="newsTitle"></h3><dl id="news"></dl></div></div>
+    <div class="under"><div class="news"><h3 data-t="newsTitle"></h3><dl id="news"></dl></div></div>
   </div>
 </section>
 
@@ -132,16 +133,17 @@
 
 <footer>
   <div class="fscene" aria-hidden="true"><img src="img/castle-night.webp" alt="" loading="lazy"></div>
-  <div class="ft"><p class="hand big" lang="en">Good music. Good people.</p><p><a class="btn" href="festa.ics" id="ics" data-t="cal"></a> <a class="btn line" id="gcal" target="_blank" rel="noopener" data-t="gcal"></a></p></div>
+  <div class="fim"><p class="hand big" lang="en">Good music. Good people.</p><p><a class="btn" href="festa.ics" id="ics" data-t="cal"></a> <a class="btn line" id="gcal" target="_blank" rel="noopener" data-t="gcal"></a></p></div>
 </footer>
 
-<div class="bar" id="bar"><button type="button" class="mini" id="mini" aria-pressed="false"><span class="dsc"></span><span class="arm"></span></button><div class="tr"><b lang="en">Still Playing</b><span class="prog"><i id="prog"></i></span></div><a class="btn" href="#resposta" data-t="rsvpBtn"></a></div>
+<div class="bar" id="bar"><button type="button" class="mini" id="mini" aria-pressed="false"><span class="dsc"></span><span class="arm"></span></button><div class="tr"><p class="hello hand" id="hello" hidden></p><b lang="en">Still Playing</b><span class="prog"><i id="prog"></i></span></div><a class="btn" href="#resposta" data-t="rsvpBtn"></a></div>
 <canvas id="party" aria-hidden="true"></canvas>
 
 <script src="textos.js"></script>
 <script src="mapa.js"></script>
 <script src="rotas.js"></script>
 <script src="musica.js"></script>
+<script src="taxi.js"></script>
 <script src="cofre.js"></script>
 <script src="app.js"></script>
 </body>

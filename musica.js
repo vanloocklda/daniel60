@@ -1,8 +1,8 @@
-/* O disco: uma faixa house original feita para esta festa (disco.mp3), por isso
+/* O disco: uma faixa original de house filtrado, com voz de robô, feita para esta festa (disco.mp3), por isso
    não há direitos de autor a pagar. O ficheiro tem 0,25 s de folga no início e
    no fim para a volta do disco não dar um salto. */
 window.DISCO = (() => {
-  const BPM = 124, BEAT = 60 / BPM, BARS = 16, LEN = BARS * 4 * BEAT, PAD = .25;
+  const BPM = 124, BEAT = 60 / BPM, BARS = 32, LEN = BARS * 4 * BEAT, PAD = .25;
   let ctx, src, buf, file, pos = 0, last = 0, rate = 0, target = 0, on = false;
   const load = () => file ||= fetch('disco.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { file = null; throw e; });
   addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.saveData) load().catch(() => {}); }, 2500));
@@ -27,7 +27,7 @@ window.DISCO = (() => {
       const now = ctx.currentTime; pos += (now - last) * Math.max(.01, rate); last = now;
       if (!on && scratch == null && rate < .03) { src.stop(); src = null; rate = 0; ctx.suspend(); return 0; }
       const ph = (pos / BEAT) % 1, bar = Math.floor(pos / BEAT / 4) % BARS;
-      return (bar === 12 || bar === 13 ? .25 : 1) * Math.exp(-ph * 4.2) * Math.min(1, rate);
+      return (bar >= 24 && bar < 28 ? .22 : 1) * Math.exp(-ph * 4.2) * Math.min(1, rate);
     }
   };
 })();

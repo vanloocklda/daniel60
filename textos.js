@@ -5,8 +5,8 @@
 
 window.FESTA = {
   dia: '2027-08-21',
-  // Muda '--:--' para a hora certa (por exemplo '13:00') quando souberes.
-  horas: ['--:--', '--:--', '--:--', '--:--'],
+  // Coluna das horas no painel de partidas (até 8 letras). A primeira hora comanda a contagem decrescente.
+  horas: ['12:00', '13:00', 'OPEN BAR', 'DELAYED'],
   hoteis: 'https://www.google.com/maps/search/hotels+in+Leiria+Portugal',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Leiria+Portugal'
 };
@@ -20,18 +20,16 @@ pt: {
   rsvpBtn: 'Confirmar presença',
 
   boardTitle: 'Partidas', left: 'Faltam', days: 'dias', hours: 'horas', mins: 'min', secs: 'seg',
-  rows: ['ABRAÇOS', 'ALMOÇO', 'PISTA DE DANÇA', 'IR PARA CASA'],
-  status: ['Hora a confirmar', 'Hora a confirmar', 'Hora a confirmar', 'Sem previsão'],
-  lps: 'Até lá ainda cabem {n} LPs, lado A e lado B.',
+  rows: ['CHECK-IN', 'ALMOÇO', 'FESTA', 'IR PARA CASA'],
   today: 'É hoje!', over: 'Que festa!',
   newsTitle: 'Última hora',
-  news: [['Dezembro de 2026', 'O site está no ar. A hora e a morada chegam assim que estiverem fechadas.']],
+  news: [], // para dar uma novidade: [['Março de 2027', 'Texto da novidade.']]
 
   routesTitle: 'Todos os caminhos vão dar a Leiria',
   legs: ['Vens de longe? Primeiro, levanta voo.', 'Aterra em Lisboa ou no Porto.', 'O resto faz-se por estrada. De preferência, num W124.', 'Chegaste. Estou à tua espera.'],
-  odo: 'km de Nova Iorque à festa',
-  countries: { us: 'EUA', uk: 'Reino Unido', de: 'Alemanha', it: 'Itália' },
-  air: 'De avião', airP: 'Lisboa fica a cerca de 150 km de Leiria e o Porto a cerca de 190 km.',
+  odo: 'km do Uruguai à festa',
+  countries: { us: 'EUA', uk: 'Reino Unido', de: 'Alemanha', it: 'Itália', nl: 'Países Baixos', hu: 'Hungria', uy: 'Uruguai' },
+  air: 'De avião', airP: 'Os aeroportos mais próximos são Lisboa (150 km) e Porto (190 km).',
   bus: 'De autocarro', busP: 'Há autocarros todos os dias de Lisboa e do Porto para Leiria.',
   car: 'De carro', carP: 'A morada e o estacionamento seguem mais perto da data. Os Mercedes ficam à sombra. Os outros, logo se vê.',
   sleep: 'Onde dormir', sleepP: 'Agosto é época alta. Se vens de fora, marca cedo. Se precisares de ajuda, diz-me na resposta.',
@@ -82,18 +80,16 @@ en: {
   rsvpBtn: 'Send your RSVP',
 
   boardTitle: 'Departures', left: 'Time to party', days: 'days', hours: 'hours', mins: 'min', secs: 'sec',
-  rows: ['HUGS', 'LUNCH', 'DANCE FLOOR', 'GOING HOME'],
-  status: ['Time to follow', 'Time to follow', 'Time to follow', 'Delayed'],
-  lps: 'You can still fit in {n} LPs before then, both sides.',
+  rows: ['CHECK-IN', 'LUNCH', 'PARTY', 'GOING HOME'],
   today: 'It’s today!', over: 'What a party!',
   newsTitle: 'Just in',
-  news: [['December 2026', 'The website is live. Times and address will follow as soon as they are settled.']],
+  news: [], // para dar uma novidade: [['Março de 2027', 'Texto da novidade.']]
 
   routesTitle: 'All roads lead to Leiria',
   legs: ['Coming from afar? First, take off.', 'Land in Lisbon or Porto.', 'The rest is by road. Preferably in a W124.', 'You made it. I’ve been expecting you.'],
-  odo: 'km from New York to the party',
-  countries: { us: 'USA', uk: 'UK', de: 'Germany', it: 'Italy' },
-  air: 'By plane', airP: 'Lisbon is about 150 km from Leiria, and Porto about 190 km.',
+  odo: 'km from Uruguay to the party',
+  countries: { us: 'USA', uk: 'UK', de: 'Germany', it: 'Italy', nl: 'Netherlands', hu: 'Hungary', uy: 'Uruguay' },
+  air: 'By plane', airP: 'The closest airports are Lisbon (150 km) and Porto (190 km).',
   bus: 'By coach', busP: 'Coaches run every day from both Lisbon and Porto to Leiria.',
   car: 'By car', carP: 'Address and parking will follow closer to the date. Mercedes get the shade. Everyone else, we’ll see.',
   sleep: 'Where to stay', sleepP: 'August is high season, so book early if you’re travelling. If you need help, tell me in your RSVP.',
@@ -144,18 +140,16 @@ de: {
   rsvpBtn: 'Zu- oder absagen',
 
   boardTitle: 'Abflug', left: 'Noch', days: 'Tage', hours: 'Std.', mins: 'Min.', secs: 'Sek.',
-  rows: ['UMARMUNGEN', 'MITTAGESSEN', 'TANZFLÄCHE', 'HEIMREISE'],
-  status: ['Uhrzeit folgt', 'Uhrzeit folgt', 'Uhrzeit folgt', 'Verspätet'],
-  lps: 'Bis dahin passen noch {n} LPs, Seite A und Seite B.',
+  rows: ['CHECK-IN', 'MITTAGESSEN', 'PARTY', 'HEIMREISE'],
   today: 'Heute!', over: 'Was für eine Party!',
   newsTitle: 'Gerade eingetroffen',
-  news: [['Dezember 2026', 'Die Website ist online. Uhrzeit und Adresse folgen, sobald sie feststehen.']],
+  news: [], // para dar uma novidade: [['Março de 2027', 'Texto da novidade.']]
 
   routesTitle: 'Alle Wege führen nach Leiria',
   legs: ['Du kommst von weit her? Erst mal abheben.', 'Landung in Lissabon oder Porto.', 'Der Rest geht über die Straße. Am besten im W124.', 'Angekommen. Ich warte schon auf dich.'],
-  odo: 'km von New York bis zur Party',
-  countries: { us: 'USA', uk: 'Großbritannien', de: 'Deutschland', it: 'Italien' },
-  air: 'Mit dem Flugzeug', airP: 'Von Lissabon sind es etwa 150 km bis Leiria, von Porto etwa 190 km.',
+  odo: 'km von Uruguay bis zur Party',
+  countries: { us: 'USA', uk: 'Großbritannien', de: 'Deutschland', it: 'Italien', nl: 'Niederlande', hu: 'Ungarn', uy: 'Uruguay' },
+  air: 'Mit dem Flugzeug', airP: 'Die nächsten Flughäfen sind Lissabon (150 km) und Porto (190 km).',
   bus: 'Mit dem Bus', busP: 'Von Lissabon und Porto fahren täglich Busse nach Leiria.',
   car: 'Mit dem Auto', carP: 'Adresse und Parkplätze folgen kurz vor dem Termin. Mercedes stehen im Schatten. Beim Rest sehen wir mal.',
   sleep: 'Übernachten', sleepP: 'Im August ist Hochsaison. Wenn du anreist, buch früh. Falls du Hilfe brauchst, schreib es in deine Antwort.',
@@ -206,18 +200,16 @@ it: {
   rsvpBtn: 'Rispondi all’invito',
 
   boardTitle: 'Partenze', left: 'Mancano', days: 'giorni', hours: 'ore', mins: 'min', secs: 'sec',
-  rows: ['ABBRACCI', 'PRANZO', 'PISTA DA BALLO', 'TORNARE A CASA'],
-  status: ['Orario in arrivo', 'Orario in arrivo', 'Orario in arrivo', 'In ritardo'],
-  lps: 'Prima di allora ci stanno ancora {n} LP, lato A e lato B.',
+  rows: ['CHECK-IN', 'PRANZO', 'FESTA', 'VERSO CASA'],
   today: 'È oggi!', over: 'Che festa!',
   newsTitle: 'Ultim’ora',
-  news: [['Dicembre 2026', 'Il sito è online. Orario e indirizzo arrivano appena sono definitivi.']],
+  news: [], // para dar uma novidade: [['Março de 2027', 'Texto da novidade.']]
 
   routesTitle: 'Tutte le strade portano a Leiria',
   legs: ['Vieni da lontano? Prima di tutto, decolla.', 'Atterra a Lisbona o a Porto.', 'Il resto si fa su strada. Meglio se in una W124.', 'Ci sei. Ti stavo aspettando.'],
-  odo: 'km da New York alla festa',
-  countries: { us: 'USA', uk: 'Regno Unito', de: 'Germania', it: 'Italia' },
-  air: 'In aereo', airP: 'Lisbona è a circa 150 km da Leiria, Porto a circa 190 km.',
+  odo: 'km dall’Uruguay alla festa',
+  countries: { us: 'USA', uk: 'Regno Unito', de: 'Germania', it: 'Italia', nl: 'Paesi Bassi', hu: 'Ungheria', uy: 'Uruguay' },
+  air: 'In aereo', airP: 'Gli aeroporti più vicini sono Lisbona (150 km) e Porto (190 km).',
   bus: 'In pullman', busP: 'Ogni giorno ci sono pullman da Lisbona e da Porto per Leiria.',
   car: 'In auto', carP: 'Indirizzo e parcheggio arrivano più avanti. Le Mercedes stanno all’ombra. Per le altre, si vedrà.',
   sleep: 'Dove dormire', sleepP: 'Agosto è alta stagione: se vieni da fuori, prenota presto. Se ti serve aiuto, scrivimelo nella risposta.',

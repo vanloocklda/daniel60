@@ -1,4 +1,4 @@
-/* "Todos os caminhos vão dar a Leiria": o mapa que avança com o scroll. */
+/* "Todos os caminhos vão dar a Leiria": o mapa anda sozinho, em ciclo. */
 window.CARRO = [ // berlina dos anos 80, de lado, virada para a direita (190 x 60)
   ['M5 44 L6 27 Q7 22 14 21 L44 19 L64 5.5 Q67 3.5 72 3.5 L108 3.5 Q113 3.5 117 6.5 L138 20 L176 24 Q184 25 186 30 L188 45 Q188 49 184 49 L10 49 Q5 49 5 44Z', 'body'],
   ['M5 38 L187.5 38 L188 45 Q188 49 184 49 L10 49 Q5 49 5 44Z', 'low'],
@@ -12,6 +12,7 @@ window.JATO = 'M46 0 Q44 -3.6 36 -3.8 L12 -3.8 L-10 -34 L-17 -34 L-6 -3.8 L-28 -
 
 window.ROTAS = (() => {
   const M = window.MAPA, P = s => new Path2D(s), C = { sea: '#17505f', land: '#efdab2', far: '#e4c88f', pt: '#d63d16', es: '#e9cd97', navy: '#0a2733', cream: '#f7e6c6', mustard: '#dd8f12', red: '#d63d16' };
+  const HI = ['us', 'uy', 'uk', 'nl', 'de', 'hu', 'it'];
   let cv, ctx, W, H, dpr, shapes, T, lens, lastP = -1, sp = 0;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, seg = (p, a, b) => clamp((p - a) / (b - a)), mix = (a, b, t) => a + (b - a) * t;
   const plen = pts => { let L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; };
@@ -31,25 +32,30 @@ window.ROTAS = (() => {
   function text(s, x, y, size, col, al = 'center', halo = C.sea) { ctx.font = `400 ${size}px Anton, Impact, sans-serif`; ctx.textAlign = al; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = size * .28; ctx.strokeStyle = halo; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }
 
   function size() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; lastP = -1; }
-  function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); shapes = { mundo: P(M.mundo), us: P(M.us), uk: P(M.uk), de: P(M.de), it: P(M.it), pt: P(M.pt), es: P(M.es) }; lens = { L: plen(M.roadL), P: plen(M.roadP) }; M.flights.forEach(f => f.L = plen(f.p)); size(); new ResizeObserver(size).observe(cv); }
+  function init(canvas) { cv = canvas; ctx = cv.getContext('2d'); shapes = { mundo: P(M.mundo), pt: P(M.pt), es: P(M.es) }; HI.forEach(k => shapes[k] = P(M[k])); lens = { L: plen(M.roadL), P: plen(M.roadP) }; M.flights.forEach(f => f.L = plen(f.p)); size(); new ResizeObserver(size).observe(cv); }
+
+  /* Guião, em segundos: descolar (0) -> Europa (3.4) -> aterrar (9) -> Portugal (10) -> estrada (11.6) -> festa (16) */
+  const TIME = { eu: [3.4, 5.6], pt: [9.7, 11.5], road: [11.6, 16], pin: [15.2, 16.2], end: 20 };
+  //            Uruguai    EUA        R. Unido               P. Baixos  Alemanha             Hungria    Itália
+  const FLY = [[.5, 9.3], [1.5, 8.7], [5.6, 9.1], [6.3, 9.4], [5.9, 8.9], [5.5, 9.0], [6.1, 9.6], [5.2, 9.5], [5.4, 9.2]];
+  function cams(wide) { // três enquadramentos: Atlântico, Europa, Portugal
+    const hd = wide ? 150 : 165, ft = wide ? 90 : 150, fit = (x0, y0, x1, y1) => { const s = Math.min(W / (x1 - x0), (H - hd - ft) / (y1 - y0)); return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - (hd - ft) / 2 / s }; };
+    const c = fit(-22, -190, 22, 128); c.s = Math.min(c.s, W / 245); c.cx = wide ? 40 : -4; c.cy = -31 - (hd - ft) / 2 / c.s;
+    return [fit(-6500, -2700, 2700, 8250), fit(wide ? -1500 : -900, -2050, 2700, 650), c];
+  }
+  const zoom = (a, b, z) => { if (z <= 0) return a; if (z >= 1) return b; const s = Math.exp(mix(Math.log(a.s), Math.log(b.s), z)), k = (1 / a.s - 1 / s) / (1 / a.s - 1 / b.s); return { s, cx: mix(a.cx, b.cx, k), cy: mix(a.cy, b.cy, k) }; };
 
   function draw(p, time) {
-    if (!W) return; const wide = W > H;
-    // câmara: Atlântico -> Portugal
-    const z = ease(seg(p, .42, .62));
-    const s0 = wide ? Math.max(W / 7700, H / 5600) : W / 7500, s1 = Math.min(W / 250, H / (wide ? 465 : 500));
-    const s = Math.exp(mix(Math.log(s0), Math.log(s1), z));
-    const zz = z === 0 ? 0 : (1 / s0 - 1 / s) / (1 / s0 - 1 / s1);     // aproxima em linha reta do destino
-    const cx = mix(wide ? -1600 : -1580, wide ? 40 : -8, zz), cy = mix(wide ? -1130 : -900, wide ? -52 : -46, zz);
+    if (!W) return; const wide = W > H, ze = ease(seg(p, ...TIME.eu)), z = ease(seg(p, ...TIME.pt)), K = cams(wide), cam = z > 0 ? zoom(K[1], K[2], z) : zoom(K[0], K[1], ze), { s, cx, cy } = cam;
     const X = x => (x - cx) * s + W / 2, Y = y => (y - cy) * s + H / 2;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = C.sea; ctx.fillRect(0, 0, W, H);
     // anéis de radar, de 1000 em 1000 km (e de 50 em 50 no fim)
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(247,230,198,.2)';
-    for (let r = 1; r < 9; r++) { ctx.beginPath(); ctx.arc(X(0), Y(0), r * 1000 * s, 0, 7); ctx.globalAlpha = 1 - z; ctx.stroke(); if (z > 0) { ctx.beginPath(); ctx.arc(X(0), Y(0), r * 50 * s, 0, 7); ctx.globalAlpha = z; ctx.stroke(); } } ctx.globalAlpha = 1;
+    for (let r = 1; r < 12; r++) { ctx.beginPath(); ctx.arc(X(0), Y(0), r * 1000 * s, 0, 7); ctx.globalAlpha = 1 - z; ctx.stroke(); if (z > 0) { ctx.beginPath(); ctx.arc(X(0), Y(0), r * 50 * s, 0, 7); ctx.globalAlpha = z; ctx.stroke(); } } ctx.globalAlpha = 1;
     ctx.save(); ctx.transform(s, 0, 0, s, W / 2 - cx * s, H / 2 - cy * s);
     ctx.fillStyle = C.land; ctx.fill(shapes.mundo); ctx.fillStyle = C.es; ctx.fill(shapes.es);
-    ctx.fillStyle = C.mustard; for (const k of ['us', 'uk', 'de', 'it']) ctx.fill(shapes[k]);
-    ctx.strokeStyle = 'rgba(10,39,51,.35)'; ctx.lineWidth = .7 / s; ctx.stroke(shapes.mundo); ctx.stroke(shapes.es);
+    ctx.fillStyle = C.mustard; for (const k of HI) ctx.fill(shapes[k]);
+    ctx.strokeStyle = 'rgba(10,39,51,.35)'; ctx.lineWidth = .7 / s; ctx.stroke(shapes.mundo); ctx.stroke(shapes.es); for (const k of HI) ctx.stroke(shapes[k]);
     ctx.fillStyle = C.pt; ctx.fill(shapes.pt); ctx.restore();
     // varrimento do radar
     if (z < 1) { const a = time * .5; const g = ctx.createConicGradient(a, X(0), Y(0)); g.addColorStop(0, 'rgba(247,230,198,0)'); g.addColorStop(.93, 'rgba(247,230,198,0)'); g.addColorStop(1, 'rgba(247,230,198,.2)'); ctx.globalAlpha = 1 - z; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
@@ -60,32 +66,35 @@ window.ROTAS = (() => {
       ctx.globalAlpha = 1;
     }
     // voos
-    const n = M.flights.length, js = clamp(W / 1150, .5, .95);
+    const n = M.flights.length, js = clamp(W / 1150, .46, .95) * mix(1, .92, ze);
     M.flights.forEach((f, i) => {
-      const st = [0, .1, .02, .16, .05, .12, .08, .18][i], t = ease(seg(p, st, st + .3)) || 0; const L = f.L[f.L.length - 1];
+      const [st, en] = FLY[i], raw = seg(p, st, en), t = i < 2 ? raw : ease(raw); const L = f.L[f.L.length - 1];
       const bow = (i % 2 ? -1 : 1) * L * .045, pt = k => { const q = at(f.p, f.L, k), b = Math.sin(k * Math.PI) * bow; return [q[0] - Math.sin(q[2]) * b, q[1] + Math.cos(q[2]) * b]; };
-      const fade = 1 - z; if (fade > 0) {
+      const fade = (1 - z) * (i < 2 ? 1 : seg(p, TIME.eu[0] + .6, TIME.eu[1])); if (fade > 0) {
         ctx.globalAlpha = fade * .35; ctx.strokeStyle = C.cream; ctx.lineWidth = 1.2; ctx.setLineDash([2, 6]); ctx.beginPath(); for (let k = 0; k <= 1.001; k += .04) { const q = pt(Math.min(1, k)); ctx[k ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])); } ctx.stroke(); ctx.setLineDash([]);
         if (t > 0) { ctx.globalAlpha = fade; ctx.strokeStyle = C.cream; ctx.lineWidth = 2.4; ctx.beginPath(); for (let k = 0; k <= 20; k++) { const q = pt(t * k / 20); ctx[k ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])); } ctx.stroke(); }
         if (t < 1) { const q = pt(t), r = pt(Math.min(1, t + .01)), q0 = pt(Math.max(0, t - .01)); const a = Math.atan2(r[1] - q0[1], r[0] - q0[0]); const lift = Math.sin(t * Math.PI), k = js * (.62 + .38 * lift);
           ctx.save(); ctx.globalAlpha = fade * .3; ctx.translate(X(q[0]) + 9 * lift, Y(q[1]) + 15 * lift); ctx.rotate(a); ctx.scale(k, k); ctx.fillStyle = '#04141b'; ctx.fill(jet); ctx.restore();
           ctx.save(); ctx.globalAlpha = fade; ctx.translate(X(q[0]), Y(q[1]) + Math.sin(time * 2 + i) * 1.2 * lift); ctx.rotate(a); ctx.scale(k, k); ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = C.navy; ctx.stroke(jet); ctx.fillStyle = C.cream; ctx.fill(jet); ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(-28, -3.2); ctx.lineTo(-37, -13); ctx.lineTo(-42, -13); ctx.lineTo(-37, 0); ctx.lineTo(-42, 13); ctx.lineTo(-37, 13); ctx.lineTo(-28, 3.2); ctx.fill(); ctx.restore(); }
-        const land = seg(p, st + .3, st + .36); if (land > 0 && land < 1) { const q = f.p[f.p.length - 1]; ctx.globalAlpha = fade * (1 - land); ctx.strokeStyle = C.cream; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 6 + land * 34, 0, 7); ctx.stroke(); }
+        const land = seg(p, en, en + .8); if (land > 0 && land < 1) { const q = f.p[f.p.length - 1]; ctx.globalAlpha = fade * (1 - land); ctx.strokeStyle = C.cream; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 6 + land * 34, 0, 7); ctx.stroke(); }
         ctx.globalAlpha = 1;
       }
     });
     // países
     if (z < 1) {
-      const k = clamp(W / 1200, .62, 1), fs = 25 * k, lab = (id, x, y, dx, dy, al) => { ctx.globalAlpha = clamp(1 - z * 2.5); ctx.font = `400 ${fs}px Anton, Impact, sans-serif`; const tw = ctx.measureText(T.countries[id].toUpperCase()).width, lo = al === 'left' ? 14 : al === 'right' ? tw + 14 : tw / 2 + 14, hi = al === 'left' ? W - tw - 14 : al === 'right' ? W - 14 : W - tw / 2 - 14, tx = clamp(X(x) + dx * k, lo, hi); text(T.countries[id].toUpperCase(), tx, Y(y) + dy * k, fs, C.cream, al, C.navy); };
-      lab('us', wide ? -5000 : -5050, -2330, wide ? -30 : 0, wide ? -18 : -28, wide ? 'right' : 'left'); lab('uk', 470, -1700, -10, wide ? -22 : -30, wide ? 'center' : 'right'); lab('de', 1500, -1600, wide ? 40 : 40, wide ? -34 : -26, wide ? 'left' : 'right'); lab('it', 1650, -500, wide ? 40 : 40, wide ? 34 : 46, wide ? 'left' : 'right'); ctx.globalAlpha = 1;
+      const k = clamp(W / 1200, .62, 1), fs = 25 * k, lab = (id, x, y, dx, dy, al, a) => { a = clamp(a); if (!a) return; ctx.globalAlpha = a; const n = T.countries[id].toUpperCase(); ctx.font = `400 ${fs}px Anton, Impact, sans-serif`; const tw = ctx.measureText(n).width, lo = al === 'left' ? 14 : al === 'right' ? tw + 14 : tw / 2 + 14, hi = al === 'left' ? W - tw - 14 : al === 'right' ? W - 14 : W - tw / 2 - 14; text(n, clamp(X(x) + dx * k, lo, hi), Y(y) + dy * k, fs, C.cream, al, C.navy); };
+      const far = 1 - ze * 2, eu = (ze - .55) * 3 * (1 - z * 2.5);
+      lab('uy', -5800, 7500, 34, 34, 'left', far); lab('us', -4950, -2127, 0, 52, 'center', far);
+      if (far > 0) { ctx.globalAlpha = clamp(far); ctx.strokeStyle = C.red; ctx.lineWidth = 3; const q = (time * .8) % 1; ctx.beginPath(); ctx.arc(X(0), Y(0), 5 + q * 26, 0, 7); ctx.globalAlpha *= 1 - q; ctx.stroke(); ctx.globalAlpha = clamp(far); text('LEIRIA', X(0) - 14, Y(0) + 26 * k, fs, C.cream, 'right', C.navy); }
+      lab('uk', 380, -1700, -14, 0, 'right', eu); lab('nl', 960, -1640, wide ? 0 : -4, wide ? -26 : -52, 'center', eu); lab('de', 1500, -1560, wide ? 26 : 20, wide ? -14 : -16, 'left', eu); lab('hu', 2080, -1130, wide ? 0 : 60, wide ? 34 : 26, wide ? 'center' : 'right', eu); lab('it', 1750, -380, wide ? 30 : 60, wide ? 30 : 46, wide ? 'left' : 'right', eu); ctx.globalAlpha = 1;
     }
     // Portugal
     const c = seg(z, .55, 1); if (c > 0) {
       ctx.globalAlpha = c; const fs = clamp(W / 26, 21, 34);
       [['LIS', T.lis, -1, 10], ['OPO', T.opo, 1, -6]].forEach(([k, name, sd, dy]) => { const [x, y] = M.xy[k]; ctx.fillStyle = C.cream; ctx.strokeStyle = C.navy; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X(x), Y(y), 10, 0, 7); ctx.fill(); ctx.stroke(); text(name.toUpperCase(), X(x) + (wide ? 26 : 24), Y(y) + dy, fs, C.cream, 'left', C.navy); }); ctx.globalAlpha = 1;
-      const go = seg(p, .62, .93), cw = clamp(W * .2, 84, 150); sp = go * 160;
+      const go = seg(p, ...TIME.road), cw = clamp(W * .2, 84, 150); sp = go * 160;
       [[M.roadL, lens.L, 0, 0], [M.roadP, lens.P, .02, 1], [M.roadL, lens.L, .16, 2], [M.roadP, lens.P, .18, 3]].forEach(([r, L, d, i]) => { const t = ease(clamp((go - d) / (1 - d) * 1)) * (1 - [.05, .13, .23, .27][i]); const q = at(r, L, t); const nx = at(r, L, Math.min(1, t + .05)); ctx.globalAlpha = c; car(X(q[0]), Y(q[1]), cw, PAINT[i], nx[0] >= q[0] ? 1 : -1, sp + i, go > 0 && go < 1 ? Math.sin(time * 22 + i) * .8 : 0); ctx.globalAlpha = 1; });
-      const a = seg(p, .86, .95), pop = a < 1 ? 1 - (1 - a) ** 3 * Math.cos(a * 9) : 1, R = clamp(W * .11, 40, 74); const x = X(0), y = Y(0) - R * .1;
+      const a = seg(p, ...TIME.pin), pop = a < 1 ? 1 - (1 - a) ** 3 * Math.cos(a * 9) : 1, R = clamp(W * .11, 40, 74); const x = X(0), y = Y(0) - R * .1;
       ctx.save(); ctx.translate(x + (wide ? R * 2.6 : R * 2), y); ctx.scale(.55 + .45 * pop, .55 + .45 * pop);
       if (a > 0) { ctx.save(); ctx.rotate(time * .25); ctx.fillStyle = C.mustard; for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(-R * .09, -R * 1.08); ctx.lineTo(R * .09, -R * 1.08); ctx.lineTo(0, -R * (1.2 + .22 * a)); ctx.fill(); } ctx.restore(); }
       ctx.fillStyle = C.mustard; ctx.strokeStyle = C.navy; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, R - 2, 0, 7); ctx.clip();
@@ -93,8 +102,8 @@ window.ROTAS = (() => {
       text('LEIRIA', x + (wide ? R * 2.6 : R * 2), y + R * 1.36, fs * 1.25, C.cream, 'center', C.navy);
     }
   }
-  const TOTAL = 5405 + 150;
-  return { init, setText(t, cities) { T = Object.assign({}, t, cities); lastP = -1; },
-    frame(p, time) { draw(p, time); }, leg: p => p < .22 ? 0 : p < .52 ? 1 : p < .9 ? 2 : 3,
-    km: p => { const f = ease(seg(p, 0, .3)), r = ease(seg(p, .62, .93)); return Math.max(0, Math.round(TOTAL - 5405 * f - 150 * r)); } };
+  const TOTAL = M.kmUY + 150;
+  return { init, END: TIME.end, setText(t, cities) { T = Object.assign({}, t, cities); },
+    frame(p, time) { draw(p, time); }, leg: p => p < 6 ? 0 : p < TIME.pt[0] + .9 ? 1 : p < TIME.pin[0] ? 2 : 3,
+    km: p => Math.max(0, Math.round(TOTAL - M.kmUY * seg(p, ...FLY[0]) - 150 * ease(seg(p, ...TIME.road)))) };
 })();
