@@ -4,42 +4,26 @@ const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [..
 const root = document.documentElement, body = document.body, F = window.FESTA, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('d60-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('d60-' + k, JSON.stringify(v)); } catch {} } };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-let T, lang, guest = null, extra = null;
+let T, lang; try { ['guest', 'open'].forEach(k => localStorage.removeItem('d60-' + k)); } catch {} // restos de uma versão antiga
 
-/* ---------- convidado e língua ---------- */
-function readLink() { // #g=ID~Nome~pt~chave
-  const m = location.hash.match(/^#g=(.+)$/); if (!m) return store.get('guest');
-  const [id, n, l, k] = m[1].split('~').map(s => { try { return decodeURIComponent(s); } catch { return s; } });
-  const g = { id: (id || '').slice(0, 8).replace(/[^A-Za-z0-9]/g, ''), n: (n || '').slice(0, 60), l, k };
-  store.set('guest', g); if (TEXTOS[l]) store.set('lang', l);
-  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
-  return g;
-}
-const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-async function unlock(k) { // só quem tem a chave no link consegue ler
-  if (!k || !window.COFRE || !crypto.subtle) return null;
-  try { const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']); const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(COFRE.iv) }, key, b64(COFRE.ct)); return JSON.parse(new TextDecoder().decode(d)); } catch { return null; }
-}
-async function setGuest(g) {
-  guest = g; extra = g ? await unlock(g.k) : null;
-  if (g?.n && !$('#name').value) $('#name').value = g.n;
-  if (!extra) delete A.x;
-  setLang(g && TEXTOS[g.l] && !store.get('lang') ? g.l : lang);
-}
-
+/* ---------- língua ---------- */
 function setLang(l) {
   lang = TEXTOS[l] ? l : 'pt'; T = TEXTOS[lang]; root.lang = lang; store.set('lang', lang);
   $$('[data-t]').forEach(e => { const v = T[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
   $$('.langs button').forEach(b => b.setAttribute('aria-current', b.dataset.lang === lang));
-  const h = $('#hello'); h.hidden = !guest?.n; if (guest?.n) h.textContent = T.hello.replace('{n}', guest.n);
   ROTAS.setText({ countries: T.countries }, { lis: { pt: 'Lisboa', en: 'Lisbon', de: 'Lissabon', it: 'Lisbona' }[lang], opo: 'Porto' });
-  $('#hotelLink').href = F.hoteis;
+  keys();
   $('#photoLink').href = 'https://wa.me/?text=' + encodeURIComponent(T.photosMsg);
   $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal', T.rows.map((r, i) => `${F.horas[i]} ${r}`).join('\n'));
   $('#diet').placeholder = T.fDietPh; ['s1', 's2', 's3'].forEach(i => $('#' + i).placeholder = T.fSongPh);
   $('#prev').ariaLabel = T.prev; $('#next').ariaLabel = T.next;
-  board(); crate(); pile(); renderExtra(); picks(); syncPlay(); legNow = -1; update();
+  board(); crate(); pile(); picks(); syncPlay(); legNow = -1; update();
 }
+function keys() { // porta-chaves dos hotéis
+  $('#keys').replaceChildren(...F.hoteis.map(h => { const a = el('a', 'key'); a.href = h.site; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<svg viewBox="0 0 76 40" aria-hidden="true"><path d="M30 14H6v7h4v5h5v-5h4v3h4v-3h7z" fill="#b98b3c"/><circle cx="37" cy="17.500" r="9.500" fill="none" stroke="#b98b3c" stroke-width="6"/><circle cx="58" cy="20" r="14" fill="none" stroke="#8d9a98" stroke-width="3"/></svg>';
+    const b = el('span', 'tag'); b.append(el('b', '', h.nome), ...h.morada.map(m => el('span', '', m)), el('em', '', T.hotels)); a.append(b); return a; }));
+}
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { $('#keys').classList.add('in-view'); o.disconnect(); } }, { threshold: .5 }).observe($('#keys'));
 const gcal = (a, b, t, loc, more = '') => `https://calendar.google.com/calendar/render?action=TEMPLATE&dates=${a}/${b}&text=${encodeURIComponent(t)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent(more)}`;
 
 /* ---------- painel de partidas ---------- */
@@ -74,20 +58,7 @@ function board() {
 }
 function flip() { T.rows.forEach((r, i) => { const e = rowEls[i], str = F.horas[i].padEnd(8) + r.padEnd(12); [...e.tm, ...e.nm].forEach((f, j) => f.roll(str[j] || ' ', i * 130 + j * 22, 6 + (j * 7 + i * 5) % 6)); }); }
 new IntersectionObserver(e => { boardOn = e[0].isIntersecting; if (boardOn && !boardSeen) { boardSeen = true; T && flip(); } }, { threshold: .3 }).observe($('.panel'));
-setInterval(() => { if (boardOn && !document.hidden && !calm) flip(); }, 15000); // o painel volta a virar de 15 em 15 segundos
-
-/* ---------- parte reservada (só aparece a quem tem a chave) ---------- */
-function renderExtra() {
-  const x = $('#extra'), f = $('#extraField'); x.replaceChildren(); f.replaceChildren(); if (!extra) return;
-  const t = extra.t[lang]; const s = el('section', 'letter'); s.append(el('h2', '', t.title));
-  const env = el('div', 'env'), seal = el('button', 'seal'); seal.type = 'button'; seal.ariaLabel = t.btn;
-  const p = el('div', 'paper'); p.append(el('h3', '', t.head), el('p', 'w', t.when), el('p', '', t.body));
-  env.append(el('div', 'back'), p, el('div', 'front'), el('div', 'flp'), seal); s.append(env); x.append(s);
-  const open = el('button', 'btn openb', t.btn); open.type = 'button'; s.append(open);
-  const go = () => { env.style.setProperty('--up', p.offsetHeight - 14 + 'px'); env.classList.add('open'); store.set('open', 1); const a = el('a', 'btn openb', T.gcal); a.href = gcal(extra.d1, extra.d2, t.head, 'Leiria'); a.target = '_blank'; a.rel = 'noopener'; open.replaceWith(a); };
-  seal.onclick = open.onclick = go; if (store.get('open')) go();
-  const fs = el('fieldset', 'f'); fs.append(el('legend', '', t.q)); const pk = el('div', 'pick'); pk.dataset.g = 'x'; const er = el('p', 'err'); er.id = 'e-x'; er.hidden = true; const c = el('div', 'count'); c.dataset.c = 'x'; c.hidden = true; fs.append(pk, er, c); f.append(fs);
-}
+setInterval(() => { if (boardOn && !document.hidden && !calm) flip(); }, 5000); // o painel volta a virar de 5 em 5 segundos
 
 /* ---------- mapa ---------- */
 const R = $('.routes'), odo = $('#odo'); let legNow = -1, mapOn = false;
@@ -98,87 +69,94 @@ let nudged = false, hands = 0; ['wheel', 'touchstart', 'touchmove', 'keydown', '
 function nudge() { const r = R.getBoundingClientRect(); if (nudged || calm || performance.now() - hands < 3500 || Math.abs(r.top) > innerHeight * .3) return; nudged = true;
   const from = scrollY, to = from + r.bottom - innerHeight * .52, s = performance.now(), D = 1500; root.style.scrollBehavior = 'auto';
   (function step(n) { if (hands > s) { root.style.scrollBehavior = ''; return; } const k = Math.min(1, (n - s) / D), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; scrollTo(0, from + (to - from) * e); k < 1 ? requestAnimationFrame(step) : root.style.scrollBehavior = ''; })(s); }
-let mt = 0; // o mapa anda sozinho quando está à vista e volta ao princípio no fim
-new IntersectionObserver(e => mapOn = e[0].isIntersecting, { threshold: .3 }).observe(R);
+// O mapa espera, com tudo parado, até encher o ecrã; depois anda sozinho e volta ao princípio no fim.
+let mt = 0, went = false, still = 0, ly = 0;
+new IntersectionObserver(e => { mapOn = e[0].isIntersecting; if (!mapOn) { mt = 0; went = false; } }).observe(R);
 function map(t, dt) {
-  mt += dt; if (mt > 18) nudge(); if (mt > ROTAS.END + .7) mt = 0; $('#mapa').classList.toggle('off', !calm && mt > ROTAS.END);
+  const box = R.getBoundingClientRect(), vh = innerHeight, seen = (Math.min(vh, box.bottom) - Math.max(0, box.top)) / vh; still = scrollY === ly ? still + dt : 0; ly = scrollY;
+  if (!went) went = (box.top <= vh * .05 && box.bottom >= vh * .82) || (seen > .62 && still > 2.5); // ou se a pessoa parar quase lá
+  if (went && seen > .3) mt += dt; if (mt > 18) nudge(); if (mt > ROTAS.END + .7) mt = 0; $('#mapa').classList.toggle('off', !calm && mt > ROTAS.END);
   const p = calm ? ROTAS.END - 1 : Math.min(mt, ROTAS.END); ROTAS.frame(p, calm ? 0 : t); const l = ROTAS.leg(p); if (l !== legNow) { legNow = l; $('#leg').textContent = T.legs[l]; }
   const km = ROTAS.km(p); [...odo.children].forEach((s, i) => { const pw = 10 ** (3 - i), d = i === 3 ? km % 10 : Math.floor(km / pw) % 10; s.firstChild.style.transform = `translateY(${-d * 40}px)`; });
 }
 
 /* ---------- caixa de discos ---------- */
 const c = { n: '#0a2733', t: '#17505f', m: '#dd8f12', r: '#d63d16', c: '#f7e6c6', o: '#83862f' };
-const carSvg = (x, y, s, col) => `<g transform="translate(${x} ${y}) scale(${s})">${CARRO.map(([d, k]) => `<path d="${d}" fill="${{ body: col, low: c.n, glass: '#bfe0e2', lamp: '#ffe9a8', tail: '#c22a10', chrome: c.c, arch: '#07181f' }[k]}"/>`).join('')}${RODAS.map(r => `<circle cx="${r}" cy="50" r="11.5" fill="#07181f"/><circle cx="${r}" cy="50" r="6.6" fill="${c.c}"/>`).join('')}</g>`;
-const yr = (y, x, yy, col, sz = 92) => `<text x="${x}" y="${yy}" font-family="Anton,Impact,sans-serif" font-size="${sz}" fill="${col}">${y}</text>`;
-const COVERS = [
-  () => `<rect width="300" height="300" fill="${c.t}"/><circle cx="205" cy="120" r="78" fill="${c.m}"/><path d="M0 214q75-26 150 0t150 0v86H0z" fill="${c.c}"/><path d="M0 236q75-24 150 0t150 0v64H0z" fill="${c.n}"/><g transform="translate(22 78) rotate(-9 130 50) scale(1.9)"><path d="M0 34H18" stroke="${c.c}" stroke-width="3"/><path d="M132 36Q127 28 114 27.500L46 27 26 8H17l7 19.500-7 1 0 8 26 5h72q14 0 17-5.500z" fill="${c.c}"/><path d="M60 38L38 62h12l34-22z" fill="${c.n}"/><path d="M50 32h62" stroke="${c.t}" stroke-width="3" stroke-dasharray="3 3"/><path d="M26 8H17l7 19.500h20z" fill="${c.r}"/></g>${yr(1967, 16, 288, c.c, 62)}`,
-  () => `<rect width="300" height="300" fill="${c.n}"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${-60 + i * 46} 300L${150 + i * 46} 0h24L${-36 + i * 46} 300z" fill="${[c.r, c.m, c.c, c.m, c.r][i]}"/>`).join('')}<g transform="translate(212 212)"><g fill="${c.c}">${Array.from({ length: 12 }, (_, i) => `<rect x="-9" y="-76" width="18" height="22" transform="rotate(${i * 30})"/>`).join('')}<circle r="62"/></g><circle r="40" fill="${c.n}"/><circle r="15" fill="${c.r}"/></g>${yr(1967, 16, 74, c.c, 62)}`,
-  () => `<rect width="300" height="300" fill="${c.m}"/><path d="M110 30L150 74 196 22" fill="none" stroke="${c.n}" stroke-width="7" stroke-linecap="round"/><rect x="26" y="68" width="248" height="166" rx="22" fill="${c.n}"/><clipPath id="tv"><rect x="42" y="84" width="172" height="134" rx="26"/></clipPath><g clip-path="url(#tv)">${['#f7e6c6', '#f2b63a', '#3f9c9a', '#83a83a', '#c65a8b', '#d63d16', '#2b5b9a'].map((k, i) => `<rect x="${42 + i * 24.6}" y="84" width="25" height="134" fill="${k}"/>`).join('')}</g><circle cx="244" cy="116" r="15" fill="${c.r}"/><circle cx="244" cy="160" r="10" fill="${c.c}"/><path d="M232 190h24M232 200h24" stroke="${c.c}" stroke-width="4"/>${yr(1967, 26, 292, c.n, 54)}`,
-  () => `<rect width="300" height="300" fill="${c.c}"/><circle cx="150" cy="150" r="104" fill="${c.r}"/><path d="M0 204h300v96H0z" fill="${c.n}"/><path d="M0 232h300" stroke="${c.c}" stroke-width="4" stroke-dasharray="26 18"/>${carSvg(28, 134, 1.29, c.t)}${yr(1984, 16, 72, c.n, 66)}`,
-  () => `<rect width="300" height="300" fill="${c.r}"/><path d="M150 26L276 128V300H24V128z" fill="${c.n}"/>${[[96, 172], [204, 172], [96, 250], [204, 250]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="34" fill="${c.m}"/><circle cx="${x}" cy="${y}" r="23" fill="${c.n}"/><circle cx="${x}" cy="${y}" r="9" fill="${c.c}"/>`).join('')}<text x="150" y="122" text-anchor="middle" font-family="Anton,Impact" font-size="42" fill="${c.c}">1984</text>`,
-  () => `<rect width="300" height="300" fill="#0b171c"/>${Array.from({ length: 64 }, (_, i) => { const x = i % 8, y = i / 8 | 0, on = [0b10001000, 0b00001000, 0b10101010, 0b00100101, 0b10001000, 0b01001001, 0b10101010, 0b00010110][y] >> (7 - x) & 1; return `<rect x="${18 + x * 33.5}" y="${18 + y * 25}" width="28" height="19" rx="3" fill="${on ? [c.r, c.m, c.c][(x + y) % 3] : '#1d333b'}"/>`; }).join('')}${yr(1988, 16, 288, c.c, 62)}`,
-  () => `<rect width="300" height="300" fill="${c.n}"/><circle cx="150" cy="130" r="108" fill="#123f3a"/>${[36, 72, 108].map(r => `<circle cx="150" cy="130" r="${r}" fill="none" stroke="#8fc49a" stroke-width="2"/>`).join('')}<path d="M150 130L150 22A108 108 0 0 1 243 76z" fill="#8fc49a" opacity=".5"/><path d="M42 130h216M150 22v216" stroke="#8fc49a" stroke-width="1.500"/><g fill="${c.m}">${[[190, 80, 40], [96, 104, 120], [176, 186, 300], [110, 180, 70]].map(([x, y, a]) => `<path transform="translate(${x} ${y}) rotate(${a}) scale(.3)" d="${JATO}"/>`).join('')}</g>${yr(1998, 16, 288, c.c, 56)}`,
-  () => `<rect width="300" height="300" fill="${c.o}"/><path d="M112 216C20 150 44 74 92 74c26 0 36 20 38 30 4-12 16-30 42-30 46 0 66 74-26 142l-17 13z" fill="${c.r}"/><path d="M172 226C80 160 104 96 146 96c24 0 34 18 36 28 4-11 15-28 40-28 44 0 62 66-26 130l-14 12z" fill="${c.c}" opacity=".9" style="mix-blend-mode:multiply"/>${yr(2017, 16, 60, c.c, 52)}`,
-  () => `<rect width="300" height="300" fill="${c.c}"/><circle cx="150" cy="150" r="118" fill="${c.n}"/>${[104, 92, 80].map(r => `<circle cx="150" cy="150" r="${r}" fill="none" stroke="#24424d" stroke-width="3"/>`).join('')}<circle cx="150" cy="150" r="66" fill="${c.r}"/><text x="150" y="179" text-anchor="middle" font-family="Anton,Impact" font-size="78" fill="${c.c}">60</text><circle cx="262" cy="38" r="20" fill="${c.r}"/>`
-];
 const LAB = [c.m, c.r, c.t, c.r, c.m, c.r, c.o, c.r, c.m];
+const CAIXA = DISCOS.map((d, i) => ({ d, i, ano: d.ano })).sort((p, q) => p.ano - q.ano || p.i - q.i); // por ordem de ano
+const ERAS = [['e67', y => y < 1970], ['e70', y => y >= 1970 && y < 1980], ['e80', y => y >= 1980 && y < 1990], ['e90', y => y >= 1990 && y < 2000], ['e00', y => y >= 2000]].filter(([, f]) => CAIXA.some(x => f(x.ano)));
 function crate() {
-  const u = $('#sleeves'); if (!u.children.length) { COVERS.forEach((f, i) => { const li = el('li'), s = el('span', 'slv'), d = el('span', 'dsc'), cv = el('span', 'cover'); d.style.setProperty('--lab', LAB[i]); cv.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${f()}</svg>`; s.append(d, cv); const t = el('div'); t.append(el('h3'), el('p')); li.append(s, t); li.onclick = () => centre(i); u.append(li); }); near(); }
-  T.discs.forEach(([y, h, p], i) => { const d = u.children[i].lastChild; d.firstChild.textContent = y === '2027' ? h : `${h}, ${y}`; d.lastChild.textContent = p; });
+  const u = $('#sleeves'), arts = CAPAS;
+  if (!u.children.length) {
+    CAIXA.forEach((x, i) => { const li = el('li'), s = el('span', 'slv'), d = el('span', 'dsc'), cv = el('span', 'cover'), t = el('div'); d.style.setProperty('--lab', LAB[i % LAB.length]);
+      cv.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${arts[x.d.capa](x.ano)}</svg>`; s.append(d, cv); s.onclick = () => centre(i); li.append(s, t); u.append(li); });
+    ERAS.forEach(([k, f]) => { const b = el('button'); b.type = 'button'; b.dataset.e = k; b.onclick = () => centre(CAIXA.findIndex(x => f(x.ano))); $('#eras').append(b); });
+  }
+  $$('#eras button').forEach(b => b.textContent = T[b.dataset.e]);
+  CAIXA.forEach((x, i) => { const t = u.children[i].lastChild;
+    const a = el('a', 'lnk', T.listen); a.href = 'https://open.spotify.com/search/' + encodeURIComponent(`${x.d.artista} ${x.d.titulo}`); a.target = '_blank'; a.rel = 'noopener'; a.ariaLabel = `${T.listen}: ${x.d.artista}, ${x.d.titulo}`;
+    t.replaceChildren(el('h3', '', x.d.artista), el('p', 'alb', `${x.d.titulo}, ${x.ano}`), el('p', '', x.d[lang]), a); });
+  near();
 }
 let cur = 0; const S = $('#sleeves');
 const centre = i => { const li = S.children[Math.max(0, Math.min(S.children.length - 1, i))]; S.scrollTo({ left: li.offsetLeft - (S.clientWidth - li.clientWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
-function near() { const m = S.scrollLeft + S.clientWidth / 2; let b = 0, bd = 1e9; [...S.children].forEach((li, i) => { const d = Math.abs(li.offsetLeft + li.clientWidth / 2 - m); if (d < bd) { bd = d; b = i; } }); cur = b;[...S.children].forEach((li, i) => li.classList.toggle('on', i === b)); }
+function near() { const m = S.scrollLeft + S.clientWidth / 2; let b = 0, bd = 1e9; [...S.children].forEach((li, i) => { const d = Math.abs(li.offsetLeft + li.clientWidth / 2 - m); if (d < bd) { bd = d; b = i; } }); cur = b;[...S.children].forEach((li, i) => li.classList.toggle('on', i === b)); const e = ERAS.find(([, f]) => f(CAIXA[b]?.ano)); $$('#eras button').forEach(x => x.setAttribute('aria-pressed', x.dataset.e === e?.[0])); }
 S.addEventListener('scroll', () => requestAnimationFrame(near), { passive: true }); $('#prev').onclick = () => centre(cur - 1); $('#next').onclick = () => centre(cur + 1);
 S.onkeydown = e => { if (e.key === 'ArrowRight') { e.preventDefault(); centre(cur + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); centre(cur - 1); } };
 
 /* ---------- monte de fotografias ---------- */
-const PICS = [
-  `<rect width="200" height="170" fill="#8fb0a4"/><ellipse cx="100" cy="88" rx="46" ry="56" fill="#e9bd8c"/><path d="M52 76Q50 22 100 24q50-2 48 52-10-26-48-26T52 76z" fill="#3a2418"/><path d="M100 104q-14-12-30-2-10 8-18 2 4 18 24 16 16-1 24-8 8 7 24 8 20 2 24-16-8 6-18-2-16-10-30 2z" fill="#3a2418"/><circle cx="82" cy="80" r="4"/><circle cx="118" cy="80" r="4"/><path d="M40 170q10-34 60-34t60 34z" fill="#d63d16"/>`,
-  `<rect width="200" height="170" fill="#c9a26a"/><path d="M52 170V92q0-52 48-52t48 52v78z" fill="#17505f"/><circle cx="100" cy="74" r="32" fill="#e9bd8c"/><path d="M34 110q66-46 132-30l4 26Q104 84 40 134z" fill="#efc79a"/><path d="M62 88h76" stroke="#efc79a" stroke-width="20" stroke-linecap="round"/>`,
-  `<rect width="200" height="170" fill="#e9c98a"/><path d="M74 6h52l4 52 26 106H112L100 74 88 164H44L70 58z" fill="#17505f"/><path d="M74 6h52l1 14H73z" fill="#dd8f12"/><path d="M44 164h44l1 6H42zM112 164h44l2 6h-47z" fill="#d63d16"/>`,
-  `<rect width="200" height="170" fill="#24424d"/><rect x="30" y="46" width="140" height="86" rx="9" fill="#f7e6c6"/><rect x="42" y="56" width="116" height="38" fill="#d63d16"/><rect x="62" y="66" width="76" height="20" rx="10" fill="#0a2733"/><circle cx="76" cy="76" r="7" fill="#f7e6c6"/><circle cx="124" cy="76" r="7" fill="#f7e6c6"/><path d="M60 132l8-24h64l8 24z" fill="#c9ab78"/>`,
-  `<rect width="200" height="170" fill="#dd8f12"/><rect y="118" width="200" height="52" fill="#0a2733"/>${'CAR'}`
-];
 const POS = [[-.62, -.3, -9], [.55, -.42, 7], [-.18, .36, 4], [.72, .4, -6], [.04, -.02, -2]]; let zTop = 9;
 function pile() {
-  const b = $('#pile'); if (!b.children.length) PICS.forEach((p, i) => { const d = el('div', 'pol'); d.innerHTML = `<svg viewBox="0 0 200 170" aria-hidden="true">${p.replace('CAR', carSvg(17, 72, .87, c.r))}</svg>`; d.append(el('p')); const [x, y, r] = POS[i], w = Math.min(190, b.clientWidth * .3); d.style.cssText = `--x:${x * w}px;--y:${y * 105}px;--r:${r}deg`; b.append(d); drag(d); });
-  T.photos.forEach((t, i) => b.children[i].lastChild.textContent = t);
+  const b = $('#pile'); if (b.children.length) return;
+  F.fotos.forEach((f, i) => { const d = el('div', 'pol'), a = el('div', 'foto'); if (f.foto) { const m = el('img'); m.src = f.foto; m.alt = f.legenda || ''; m.loading = 'lazy'; m.draggable = false; a.append(m); }
+    d.append(a, el('p', '', f.legenda)); const [x, y, r] = POS[i % POS.length], w = Math.min(190, b.clientWidth * .3); d.style.cssText = `--x:${x * w}px;--y:${y * 105}px;--r:${r}deg`; b.append(d); drag(d); });
 }
 function drag(d) { let sx, sy, ox, oy, vx = 0, lx; d.onpointerdown = e => { d.setPointerCapture(e.pointerId); d.classList.add('drag'); d.style.zIndex = ++zTop; sx = lx = e.clientX; sy = e.clientY; ox = parseFloat(d.style.getPropertyValue('--x')); oy = parseFloat(d.style.getPropertyValue('--y')); };
   d.onpointermove = e => { if (sx == null) return; vx = vx * .7 + (e.clientX - lx) * .3; lx = e.clientX; d.style.setProperty('--x', ox + e.clientX - sx + 'px'); d.style.setProperty('--y', oy + e.clientY - sy + 'px'); d.style.setProperty('--r', Math.max(-24, Math.min(24, vx * 1.6)) + 'deg'); };
   d.onpointerup = d.onpointercancel = () => { if (sx == null) return; sx = null; d.classList.remove('drag'); const W = d.parentNode.clientWidth / 2 - 60, x = parseFloat(d.style.getPropertyValue('--x')), y = parseFloat(d.style.getPropertyValue('--y')); d.style.setProperty('--x', Math.max(-W, Math.min(W, x + vx * 5)) + 'px'); d.style.setProperty('--y', Math.max(-150, Math.min(150, y)) + 'px'); d.style.setProperty('--r', (Math.random() * 16 - 8) + 'deg'); vx = 0; }; }
 
 /* ---------- resposta ---------- */
-const A = Object.assign({ satN: 1, xN: 1 }, store.get('draft')?.a); const IN = ['name', 'diet', 's1', 's2', 's3', 'msg'];
+const A = Object.assign({}, store.get('draft')?.a); delete A.x; delete A.xN; if (A.v !== 2) { A.v = 2; delete A.satN; } A.names ||= []; /* satN fica vazio até a pessoa escolher */ const IN = ['name', 'diet', 's1', 's2', 's3', 'msg'];
 { const d = store.get('draft')?.v; if (d) IN.forEach(i => { if (d[i]) $('#' + i).value = d[i]; }); }
 function picks() {
   $$('.pick').forEach(p => { const g = p.dataset.g, opts = g === 'stay' ? [['S', T.sYes], ['N', T.sNo]] : [['S', T.yes], ['N', T.no], ['T', T.maybe]];
     p.replaceChildren(...opts.map(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', A[g] === v); b.onclick = () => { A[g] = v; $$('button', p).forEach(o => o.setAttribute('aria-pressed', o === b)); const er = $('#e-' + g); if (er) er.hidden = true; counts(); update(); }; return b; })); });
-  $$('.count').forEach(d => { const g = d.dataset.c, o = el('output', '', A[g + 'N']); const mk = (s, l, k) => { const b = el('button', '', s); b.type = 'button'; b.ariaLabel = l; b.onclick = () => { A[g + 'N'] = Math.max(1, Math.min(8, A[g + 'N'] + k)); o.textContent = A[g + 'N']; update(); }; return b; }; d.replaceChildren(el('span', '', T.fCount), mk('−', T.less, -1), o, mk('+', T.more, 1)); }); counts();
+  $$('.count').forEach(d => { const g = d.dataset.c, o = el('output', '', A[g + 'N'] || '?'); const mk = (s, l, k) => { const b = el('button', '', s); b.type = 'button'; b.ariaLabel = l; b.onclick = () => { A[g + 'N'] = Math.max(1, Math.min(8, (A[g + 'N'] || 0) + k)); o.textContent = A[g + 'N']; $('#e-count').hidden = true; comp(); update(); }; return b; }; d.replaceChildren(el('span', '', T.fCount), mk('−', T.less, -1), o, mk('+', T.more, 1)); }); counts();
 }
-const counts = () => $$('.count').forEach(d => d.hidden = !['S', 'T'].includes(A[d.dataset.c]));
+const going = () => ['S', 'T'].includes(A.sat), extras = () => going() ? Math.max(0, (A.satN || 0) - 1) : 0;
+const counts = () => { $$('.count').forEach(d => d.hidden = !going()); if (!going()) ['count', 'songs'].forEach(k => $('#e-' + k).hidden = true); comp(); };
+function comp() { // um campo de nome por cada pessoa a mais
+  const w = $('#comp'), n = extras(); w.hidden = !n; while (w.children.length > n) w.lastChild.remove();
+  for (let i = w.children.length; i < n; i++) { const d = el('div'), l = el('label'), f = el('input'), e = el('p', 'err'); f.id = l.htmlFor = 'c' + (i + 2); f.maxLength = 80; f.autocomplete = 'off'; f.value = A.names[i] || ''; f.setAttribute('aria-required', 'true'); e.id = 'e-c' + (i + 2); e.hidden = true; f.oninput = () => { A.names[i] = f.value; e.hidden = true; update(); }; d.append(l, f, e); w.append(d); }
+  [...w.children].forEach((d, i) => d.firstChild.textContent = T.fWith.replace('{i}', i + 2));
+}
+const mates = () => Array.from({ length: extras() }, (_, i) => (A.names[i] || '').trim());
 const val = i => $('#' + i).value.trim(), cl = s => s.replace(/[|\n\r]+/g, ' ').trim();
 function message() {
-  const m = T.m, n = val('name') || '…', st = (g) => { const v = A[g], k = A[g + 'N']; return v === 'S' ? (k > 1 ? m.yes.replace('{c}', `${k} ${m.people}`) : m.yes1) : v === 'N' ? m.no : v === 'T' ? m.maybe : '…'; };
-  const L = [m.hi.replace('{n}', n), `${m.sat}: ${st('sat')}`]; if (extra) L.push(`${extra.t[lang].line}: ${st('x')}`);
+  const m = T.m, n = val('name') || '…', st = (g) => { const v = A[g], k = A[g + 'N']; return v === 'S' ? (k > 1 ? m.yes.replace('{c}', `${k} ${m.people}`) : m.yes1) : v === 'N' ? m.no : v === 'T' ? m.maybe + (k > 1 ? ` (${k} ${m.people})` : '') : '…'; };
+  const L = [m.hi.replace('{n}', n), `${m.sat}: ${st('sat')}`];
+  const ma = mates().filter(Boolean); if (ma.length) L.push(`${m.with}: ${ma.join(', ')}`);
   if (A.stay === 'S') L.push(m.stay); if (val('diet')) L.push(`${m.diet}: ${val('diet')}`);
   const so = ['s1', 's2', 's3'].map(val).filter(Boolean); if (so.length) L.push(`${m.songs}: ${so.join(' / ')}`); if (val('msg')) L.push('', `“${val('msg')}”`);
-  const num = g => ['S', 'T'].includes(A[g]) ? A[g + 'N'] : 0;
-  const code = ['60', guest?.id || '-', cl(val('name')), A.sat || '-', num('sat'), extra ? A.x || '-' : '-', extra ? num('x') : 0, A.stay || '-', cl(val('diet')), ...['s1', 's2', 's3'].map(i => cl(val(i)))].join('|');
+  const num = g => ['S', 'T'].includes(A[g]) ? A[g + 'N'] || 0 : 0;
+  const code = ['60', '-', cl(val('name')), A.sat || '-', num('sat'), '-', 0, A.stay || '-', cl(val('diet')), ...['s1', 's2', 's3'].map(i => cl(val(i))), cl(mates().filter(Boolean).join(', '))].join('|');
   return { text: L.join('\n'), code, tail: m.code };
 }
 function update() {
   if (!T) return; const m = message(), b = $('#bubble'); b.textContent = m.text; if (val('name') && A.sat) b.append(el('small', '', `${m.tail}\n${m.code}`));
-  $('#send').href = 'https://wa.me/?text=' + encodeURIComponent(`${m.text}\n\n${m.tail}\n${m.code}`);
+  $('#send').href = gaps().length ? '#resposta' : 'https://wa.me/?text=' + encodeURIComponent(`${m.text}\n\n${m.tail}\n${m.code}`); // só abre o WhatsApp com tudo preenchido
   store.set('draft', { a: A, v: Object.fromEntries(IN.map(i => [i, $('#' + i).value])) });
 }
-function check() {
-  const bad = []; const f = (id, on, t) => { const e = $('#e-' + id); if (!e) return; e.hidden = !on; e.textContent = t; if (on) bad.push(e); };
-  f('name', !val('name'), T.errName); f('sat', !A.sat, T.errSat); f('x', extra && !A.x, T.errX);
-  if (bad.length) { const h = bad[0].closest('.f'); h.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); if (bad[0].id === 'e-name') $('#name').focus({ preventScroll: true }); } return !bad.length;
+function gaps() { // o que falta: [aviso, texto, campo]
+  const g = []; if (!val('name')) g.push(['name', T.errName, 'name']); if (!A.sat) g.push(['sat', T.errSat]);
+  if (going()) { if (!A.satN) g.push(['count', T.errCount]); mates().forEach((n, i) => { if (!n) g.push(['c' + (i + 2), T.errWith, 'c' + (i + 2)]); }); if (!['s1', 's2', 's3'].some(val)) g.push(['songs', T.errSongs, 's1']); }
+  return g;
 }
-IN.forEach(i => $('#' + i).addEventListener('input', () => { if (i === 'name') $('#e-name').hidden = true; update(); }));
+function check() {
+  $$('#form .err').forEach(e => e.hidden = true); const bad = gaps(); bad.forEach(([id, t]) => { const e = $('#e-' + id); e.textContent = t; e.hidden = false; }); if (!bad.length) return true;
+  const e = $('#e-' + bad[0][0]), h = e.closest('.comp > div') || e.closest('.f'); h.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); if (bad[0][2]) $('#' + bad[0][2]).focus({ preventScroll: true }); return false;
+}
+IN.forEach(i => $('#' + i).addEventListener('input', () => { if (i === 'name') $('#e-name').hidden = true; if (/^s\d/.test(i)) $('#e-songs').hidden = true; update(); }));
 $('#form').onsubmit = e => e.preventDefault();
 $('#send').addEventListener('click', e => { update(); if (!check()) return e.preventDefault(); if (A.sat !== 'N') party(); });
 $('#copy').onclick = async () => { if (!check()) return; const m = message(); try { await navigator.clipboard.writeText(`${m.text}\n\n${m.tail}\n${m.code}`); $('#copy').textContent = T.copied; setTimeout(() => $('#copy').textContent = T.copy, 2200); } catch { const r = document.createRange(); r.selectNodeContents($('#bubble')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
@@ -206,7 +184,7 @@ addEventListener('pointermove', e => { if (!grab) return; const a = pAng(e), now
 document.addEventListener('visibilitychange', () => { if (document.hidden) { wasOn = DISCO.on; if (wasOn) { DISCO.stop(); syncPlay(); } } });
 
 /* bola de espelhos e luzes */
-const bc = $('.ball').getContext('2d'), lc = $('.lights'), lx = lc.getContext('2d'); let heroOn = true;
+const bc = $('.ball canvas').getContext('2d'), lc = $('.lights'), lx = lc.getContext('2d'); let heroOn = true;
 new IntersectionObserver(e => heroOn = e[0].isIntersecting).observe(hero);
 const COL = ['#f25a2b', '#f2a52b', '#3fb0b0', '#f7e6c6', '#c65a8b'];
 function ball(t, b) {
@@ -237,8 +215,7 @@ function loop(now) {
 
 /* ---------- arranque ---------- */
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
-guest = readLink(); const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
-setLang(pref); setGuest(guest); addEventListener('hashchange', () => { if (/^#g=/.test(location.hash)) setGuest(readLink()); });
+const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
+setLang(pref);
 setInterval(count, 1000); requestAnimationFrame(loop);
-window.D60 = { setGuest: g => { $('#name').value = ''; store.set('open', 0); return setGuest(g); } };
 })();
