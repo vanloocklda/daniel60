@@ -20,7 +20,7 @@ window.TAXI = (() => {
   function layout() {
     const h = hero.getBoundingClientRect(), s = scene.getBoundingClientRect(); if (!s.width) return;
     W = s.width; ox = s.left - h.left; oy = s.top - h.top; vis = [-ox / W, (h.width - ox) / W]; dpr = Math.min(2, devicePixelRatio || 1);
-    big = h.width < 760 ? 1.12 : 1; const y0 = .36, y1 = .64; road.style.cssText = `left:0;top:${oy + y0 * W}px;width:${h.width}px;height:${(y1 - y0) * W}px`;
+    big = h.width < 760 ? Math.min(1.32, Math.max(1.12, 1.74 * h.width / W)) : 1; const y0 = .36, y1 = .64; road.style.cssText = `left:0;top:${oy + y0 * W}px;width:${h.width}px;height:${(y1 - y0) * W}px`;
     road.width = h.width * dpr; road.height = (y1 - y0) * W * dpr; const g = road.getContext('2d'); const T = () => g.setTransform(dpr * W, 0, 0, dpr * W, dpr * ox, -dpr * y0 * W);
     T(); gate(g, 0); g.save(); g.beginPath(); opening(g); g.rect(-9, GATE.base, 20, 2); g.clip(); strip(g, L); g.restore(); shade(g); gate(g, 1); stones(g);
     top = oy + y0 * W; const ch = (y1 - y0) * W; cd = Math.min(dpr, Math.sqrt(3.4e6 / (h.width * ch))); cv.width = h.width * cd; cv.height = ch * cd; cv.style.cssText = road.style.cssText; space();

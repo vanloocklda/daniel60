@@ -29,7 +29,7 @@ pt: {
   press: 'Carrega no disco', play: 'Pôr o disco a tocar', stop: 'Parar o disco',
   rsvpBtn: 'Confirmar presença',
 
-  boardTitle: 'Partidas', left: 'Faltam', days: 'dias', hours: 'horas', mins: 'min', secs: 'seg',
+  boardTitle: 'Horários', left: 'Faltam', days: 'dias', hours: 'horas', mins: 'min', secs: 'seg',
   rows: ['CHECK-IN', 'ALMOÇO', 'FESTA', 'IR PARA CASA'],
   today: 'É hoje!', over: 'Que festa!',
   newsTitle: 'Última hora',
@@ -45,7 +45,7 @@ pt: {
   sleep: 'Onde dormir', sleepP: 'Agosto é época alta. Se vens de fora, marca cedo. Se precisares de ajuda, diz-me na resposta.',
   hotels: 'Ver o hotel',
 
-  crateTitle: '60 anos em discos',
+  crateTitle: 'Uma pequena amostra de 60 anos em discos',
   crateP: 'Os discos que me acompanharam, de 1967 até hoje. Escolhe uma década ou passa um a um.',
   e67: '1967', e70: 'Anos 70', e80: 'Anos 80', e90: 'Anos 90', e00: '2010+', listen: 'Ouvir no Spotify',
   prev: 'Disco anterior', next: 'Disco seguinte',
@@ -67,7 +67,7 @@ pt: {
   preview: 'O que vou receber', send: 'Enviar pelo WhatsApp', copy: 'Copiar a resposta', copied: 'Resposta copiada',
   errName: 'Escreve o teu nome.', errSat: 'Escolhe se vens no sábado.', errCount: 'Diz quantas pessoas são.', errWith: 'Falta o nome desta pessoa.', errSongs: 'Escolhe pelo menos uma música.',
   after: 'A resposta só chega depois de carregares em enviar no WhatsApp. Se mudares de ideias, responde outra vez: conta a última.',
-  m: { hi: 'Olá Daniel! Resposta de {n}:', sat: 'Sábado, 21 de agosto', yes: 'vamos! ({c})', yes1: 'vou!', no: 'não dá', maybe: 'ainda não sei', people: 'pessoas', with: 'Comigo', stay: 'Preciso de ajuda com o alojamento.', diet: 'Alergias/restrições', songs: 'Músicas', code: 'Para a lista do Daniel (não apagar):' },
+  m: { hi: 'Olá Daniel! Resposta de {n}:', sat: 'Sábado, 21 de agosto', yes: 'vamos! ({c})', yes1: 'vou!', no: 'não dá', maybe: 'ainda não sei', people: 'pessoas', with: 'Comigo', stay: 'Preciso de ajuda com o alojamento.', diet: 'Alergias/restrições', songs: 'Músicas' },
 
   cal: 'Juntar ao calendário', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -77,7 +77,7 @@ en: {
   press: 'Press the record', play: 'Play the record', stop: 'Stop the record',
   rsvpBtn: 'Send your RSVP',
 
-  boardTitle: 'Departures', left: 'Time to party', days: 'days', hours: 'hours', mins: 'min', secs: 'sec',
+  boardTitle: 'Timetable', left: 'Time to party', days: 'days', hours: 'hours', mins: 'min', secs: 'sec',
   rows: ['CHECK-IN', 'LUNCH', 'PARTY', 'GOING HOME'],
   today: 'It’s today!', over: 'What a party!',
   newsTitle: 'Just in',
@@ -93,7 +93,7 @@ en: {
   sleep: 'Where to stay', sleepP: 'August is high season, so book early if you’re travelling. If you need help, tell me in your RSVP.',
   hotels: 'See the hotel',
 
-  crateTitle: '60 years on record',
+  crateTitle: 'A small sample of 60 years on record',
   crateP: 'The records that kept me company, from 1967 until now. Pick a decade or flip through one by one.',
   e67: '1967', e70: '’70s', e80: '’80s', e90: '’90s', e00: '2010+', listen: 'Listen on Spotify',
   prev: 'Previous record', next: 'Next record',
@@ -115,7 +115,7 @@ en: {
   preview: 'What I’ll receive', send: 'Send on WhatsApp', copy: 'Copy the reply', copied: 'Reply copied',
   errName: 'Write your name.', errSat: 'Choose whether you’re coming on Saturday.', errCount: 'Say how many of you there are.', errWith: 'This person’s name is missing.', errSongs: 'Pick at least one song.',
   after: 'Your reply only arrives once you press send in WhatsApp. Changed your mind? Reply again: the latest one counts.',
-  m: { hi: 'Hi Daniel! Reply from {n}:', sat: 'Saturday 21 August', yes: 'we’ll be there! ({c})', yes1: 'I’ll be there!', no: 'can’t make it', maybe: 'not sure yet', people: 'people', with: 'With me', stay: 'I need help finding a place to stay.', diet: 'Allergies/diet', songs: 'Songs', code: 'For Daniel’s list (please keep):' },
+  m: { hi: 'Hi Daniel! Reply from {n}:', sat: 'Saturday 21 August', yes: 'we’ll be there! ({c})', yes1: 'I’ll be there!', no: 'can’t make it', maybe: 'not sure yet', people: 'people', with: 'With me', stay: 'I need help finding a place to stay.', diet: 'Allergies/diet', songs: 'Songs' },
 
   cal: 'Add to calendar', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -125,7 +125,7 @@ de: {
   press: 'Drück auf die Platte', play: 'Platte abspielen', stop: 'Platte anhalten',
   rsvpBtn: 'Zu- oder absagen',
 
-  boardTitle: 'Abflug', left: 'Noch', days: 'Tage', hours: 'Std.', mins: 'Min.', secs: 'Sek.',
+  boardTitle: 'Zeitplan', left: 'Noch', days: 'Tage', hours: 'Std.', mins: 'Min.', secs: 'Sek.',
   rows: ['CHECK-IN', 'MITTAGESSEN', 'PARTY', 'HEIMREISE'],
   today: 'Heute!', over: 'Was für eine Party!',
   newsTitle: 'Gerade eingetroffen',
@@ -141,7 +141,7 @@ de: {
   sleep: 'Übernachten', sleepP: 'Im August ist Hochsaison. Wenn du anreist, buch früh. Falls du Hilfe brauchst, schreib es in deine Antwort.',
   hotels: 'Zum Hotel',
 
-  crateTitle: '60 Jahre auf Platte',
+  crateTitle: 'Eine kleine Auswahl aus 60 Jahren auf Platte',
   crateP: 'Die Platten, die mich begleitet haben, von 1967 bis heute. Such dir ein Jahrzehnt aus oder blätter einzeln durch.',
   e67: '1967', e70: '70er', e80: '80er', e90: '90er', e00: '2010+', listen: 'Auf Spotify hören',
   prev: 'Vorherige Platte', next: 'Nächste Platte',
@@ -163,7 +163,7 @@ de: {
   preview: 'Was ich bekomme', send: 'Per WhatsApp senden', copy: 'Antwort kopieren', copied: 'Antwort kopiert',
   errName: 'Schreib deinen Namen.', errSat: 'Wähl aus, ob du am Samstag kommst.', errCount: 'Sag, wie viele ihr seid.', errWith: 'Hier fehlt der Name.', errSongs: 'Such dir mindestens einen Song aus.',
   after: 'Die Antwort kommt erst an, wenn du in WhatsApp auf Senden drückst. Doch anders? Antworte einfach noch mal: Die letzte zählt.',
-  m: { hi: 'Hallo Daniel! Antwort von {n}:', sat: 'Samstag, 21. August', yes: 'wir kommen! ({c})', yes1: 'ich komme!', no: 'klappt leider nicht', maybe: 'weiß noch nicht', people: 'Personen', with: 'Mit mir', stay: 'Ich brauche Hilfe bei der Unterkunft.', diet: 'Allergien/Ernährung', songs: 'Songs', code: 'Für Daniels Liste (bitte stehen lassen):' },
+  m: { hi: 'Hallo Daniel! Antwort von {n}:', sat: 'Samstag, 21. August', yes: 'wir kommen! ({c})', yes1: 'ich komme!', no: 'klappt leider nicht', maybe: 'weiß noch nicht', people: 'Personen', with: 'Mit mir', stay: 'Ich brauche Hilfe bei der Unterkunft.', diet: 'Allergien/Ernährung', songs: 'Songs' },
 
   cal: 'In den Kalender', gcal: 'Google Kalender', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -173,7 +173,7 @@ it: {
   press: 'Premi sul disco', play: 'Fai suonare il disco', stop: 'Ferma il disco',
   rsvpBtn: 'Rispondi all’invito',
 
-  boardTitle: 'Partenze', left: 'Mancano', days: 'giorni', hours: 'ore', mins: 'min', secs: 'sec',
+  boardTitle: 'Orari', left: 'Mancano', days: 'giorni', hours: 'ore', mins: 'min', secs: 'sec',
   rows: ['CHECK-IN', 'PRANZO', 'FESTA', 'VERSO CASA'],
   today: 'È oggi!', over: 'Che festa!',
   newsTitle: 'Ultim’ora',
@@ -189,7 +189,7 @@ it: {
   sleep: 'Dove dormire', sleepP: 'Agosto è alta stagione: se vieni da fuori, prenota presto. Se ti serve aiuto, scrivimelo nella risposta.',
   hotels: 'Vedi l’hotel',
 
-  crateTitle: '60 anni su disco',
+  crateTitle: 'Un piccolo assaggio di 60 anni su disco',
   crateP: 'I dischi che mi hanno accompagnato, dal 1967 a oggi. Scegli un decennio o sfogliali uno a uno.',
   e67: '1967', e70: 'Anni 70', e80: 'Anni 80', e90: 'Anni 90', e00: '2010+', listen: 'Ascolta su Spotify',
   prev: 'Disco precedente', next: 'Disco successivo',
@@ -211,7 +211,7 @@ it: {
   preview: 'Quello che riceverò', send: 'Invia su WhatsApp', copy: 'Copia la risposta', copied: 'Risposta copiata',
   errName: 'Scrivi il tuo nome.', errSat: 'Scegli se vieni sabato.', errCount: 'Indica quanti siete.', errWith: 'Manca il nome di questa persona.', errSongs: 'Scegli almeno una canzone.',
   after: 'La risposta arriva solo quando premi invia su WhatsApp. Hai cambiato idea? Rispondi di nuovo: vale l’ultima.',
-  m: { hi: 'Ciao Daniel! Risposta di {n}:', sat: 'Sabato 21 agosto', yes: 'ci saremo! ({c})', yes1: 'ci sarò!', no: 'non posso', maybe: 'non lo so ancora', people: 'persone', with: 'Con me', stay: 'Mi serve aiuto per l’alloggio.', diet: 'Allergie/dieta', songs: 'Canzoni', code: 'Per la lista di Daniel (non cancellare):' },
+  m: { hi: 'Ciao Daniel! Risposta di {n}:', sat: 'Sabato 21 agosto', yes: 'ci saremo! ({c})', yes1: 'ci sarò!', no: 'non posso', maybe: 'non lo so ancora', people: 'persone', with: 'Con me', stay: 'Mi serve aiuto per l’alloggio.', diet: 'Allergie/dieta', songs: 'Canzoni' },
 
   cal: 'Aggiungi al calendario', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 }

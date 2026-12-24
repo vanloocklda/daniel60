@@ -131,20 +131,18 @@ function comp() { // um campo de nome por cada pessoa a mais
   [...w.children].forEach((d, i) => d.firstChild.textContent = T.fWith.replace('{i}', i + 2));
 }
 const mates = () => Array.from({ length: extras() }, (_, i) => (A.names[i] || '').trim());
-const val = i => $('#' + i).value.trim(), cl = s => s.replace(/[|\n\r]+/g, ' ').trim();
+const val = i => $('#' + i).value.trim();
 function message() {
   const m = T.m, n = val('name') || '…', st = (g) => { const v = A[g], k = A[g + 'N']; return v === 'S' ? (k > 1 ? m.yes.replace('{c}', `${k} ${m.people}`) : m.yes1) : v === 'N' ? m.no : v === 'T' ? m.maybe + (k > 1 ? ` (${k} ${m.people})` : '') : '…'; };
   const L = [m.hi.replace('{n}', n), `${m.sat}: ${st('sat')}`];
   const ma = mates().filter(Boolean); if (ma.length) L.push(`${m.with}: ${ma.join(', ')}`);
   if (A.stay === 'S') L.push(m.stay); if (val('diet')) L.push(`${m.diet}: ${val('diet')}`);
   const so = ['s1', 's2', 's3'].map(val).filter(Boolean); if (so.length) L.push(`${m.songs}: ${so.join(' / ')}`); if (val('msg')) L.push('', `“${val('msg')}”`);
-  const num = g => ['S', 'T'].includes(A[g]) ? A[g + 'N'] || 0 : 0;
-  const code = ['60', '-', cl(val('name')), A.sat || '-', num('sat'), '-', 0, A.stay || '-', cl(val('diet')), ...['s1', 's2', 's3'].map(i => cl(val(i))), cl(mates().filter(Boolean).join(', '))].join('|');
-  return { text: L.join('\n'), code, tail: m.code };
+  return L.join('\n');
 }
 function update() {
-  if (!T) return; const m = message(), b = $('#bubble'); b.textContent = m.text; if (val('name') && A.sat) b.append(el('small', '', `${m.tail}\n${m.code}`));
-  $('#send').href = gaps().length ? '#resposta' : 'https://wa.me/?text=' + encodeURIComponent(`${m.text}\n\n${m.tail}\n${m.code}`); // só abre o WhatsApp com tudo preenchido
+  if (!T) return; const m = message(); $('#bubble').textContent = m;
+  $('#send').href = gaps().length ? '#resposta' : 'https://wa.me/?text=' + encodeURIComponent(m); // só abre o WhatsApp com tudo preenchido
   store.set('draft', { a: A, v: Object.fromEntries(IN.map(i => [i, $('#' + i).value])) });
 }
 function gaps() { // o que falta: [aviso, texto, campo]
@@ -159,7 +157,7 @@ function check() {
 IN.forEach(i => $('#' + i).addEventListener('input', () => { if (i === 'name') $('#e-name').hidden = true; if (/^s\d/.test(i)) $('#e-songs').hidden = true; update(); }));
 $('#form').onsubmit = e => e.preventDefault();
 $('#send').addEventListener('click', e => { update(); if (!check()) return e.preventDefault(); if (A.sat !== 'N') party(); });
-$('#copy').onclick = async () => { if (!check()) return; const m = message(); try { await navigator.clipboard.writeText(`${m.text}\n\n${m.tail}\n${m.code}`); $('#copy').textContent = T.copied; setTimeout(() => $('#copy').textContent = T.copy, 2200); } catch { const r = document.createRange(); r.selectNodeContents($('#bubble')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+$('#copy').onclick = async () => { if (!check()) return; const m = message(); try { await navigator.clipboard.writeText(m); $('#copy').textContent = T.copied; setTimeout(() => $('#copy').textContent = T.copy, 2200); } catch { const r = document.createRange(); r.selectNodeContents($('#bubble')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
 
 /* confettis: discos e papelinhos */
 function party() {
@@ -176,7 +174,7 @@ const rec = $('#record'), label = $('.label'), mini = $('.mini .dsc'), hero = $(
 let ang = 0, spin2 = 0, grab = null, scr = null, moved = false, wasOn = false;
 function syncPlay() { const on = DISCO.on; body.classList.toggle('playing', on); hero.classList.toggle('night', on); hero.classList.toggle('eq', on); [rec, $('#mini')].forEach(b => { b.setAttribute('aria-pressed', on); b.ariaLabel = on ? T.stop : T.play; }); }
 const toggle = () => { DISCO.on ? DISCO.stop() : DISCO.play().catch(() => { DISCO.stop(); syncPlay(); }); syncPlay(); };
-rec.onclick = () => { if (moved) { moved = false; return; } toggle(); }; $('#mini').onclick = toggle;
+rec.onclick = () => { if (moved) { moved = false; return; } toggle(); }; $('#mini').onclick = $('#press').onclick = toggle;
 const pAng = e => { const r = rec.getBoundingClientRect(); return Math.atan2((e.clientY - r.top - r.height / 2) * r.width / r.height, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
 rec.onpointerdown = e => { grab = { a: pAng(e), t: performance.now(), v: 0, sum: 0 }; moved = false; };
 addEventListener('pointermove', e => { if (!grab) return; const a = pAng(e), now = performance.now(); let d = a - grab.a; if (d > 180) d -= 360; if (d < -180) d += 360; grab.sum += Math.abs(d); if (grab.sum > 7) { moved = true; ang += d; grab.v = grab.v * .5 + d / Math.max(4, now - grab.t) * 500; spin2 = grab.v; } grab.a = a; grab.t = now; });
