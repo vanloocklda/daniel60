@@ -17,6 +17,7 @@ function setLang(l) {
   $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal', T.rows.map((r, i) => `${F.horas[i]} ${r}`).join('\n'));
   $('#diet').placeholder = T.fDietPh; ['s1', 's2', 's3'].forEach(i => $('#' + i).placeholder = T.fSongPh);
   $('#convite').replaceChildren(...[...T.press].map((ch, i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); s.textContent = ch; s.style.setProperty('--i', i); return s; })); $('#press').ariaLabel = T.press;
+  $('#desce').ariaLabel = T.down;
   $('#prev').ariaLabel = T.prev; $('#next').ariaLabel = T.next;
   board(); crate(); pile(); picks(); syncPlay(); legNow = -1; update();
 }
@@ -216,5 +217,7 @@ function loop(now) {
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
 setLang(pref);
+const some = () => body.classList.toggle('desceu', scrollY > 60); addEventListener('scroll', some, { passive: true }); some();
+$('#desce').onclick = () => $(innerWidth < 760 ? '#partidas' : '.deck').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: innerWidth < 760 ? 'start' : 'center' });
 setTimeout(() => body.classList.add('pronto'), 5600); setInterval(count, 1000); requestAnimationFrame(loop);
 })();
