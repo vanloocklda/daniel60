@@ -16,6 +16,7 @@ function setLang(l) {
   $('#photoLink').href = 'https://wa.me/?text=' + encodeURIComponent(T.photosMsg);
   $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal', T.rows.map((r, i) => `${F.horas[i]} ${r}`).join('\n'));
   $('#diet').placeholder = T.fDietPh; ['s1', 's2', 's3'].forEach(i => $('#' + i).placeholder = T.fSongPh);
+  $('#convite').replaceChildren(...[...T.press].map((ch, i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); s.textContent = ch; s.style.setProperty('--i', i); return s; })); $('#press').ariaLabel = T.press;
   $('#prev').ariaLabel = T.prev; $('#next').ariaLabel = T.next;
   board(); crate(); pile(); picks(); syncPlay(); legNow = -1; update();
 }
@@ -215,5 +216,5 @@ function loop(now) {
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
 setLang(pref);
-setInterval(count, 1000); requestAnimationFrame(loop);
+setTimeout(() => body.classList.add('pronto'), 3600); setInterval(count, 1000); requestAnimationFrame(loop);
 })();
