@@ -14,7 +14,7 @@ window.TAXI = (() => {
   const END = L[L.length - 1].d;
   const find = d => { let a = 0, b = L.length - 1; while (b - a > 1) { const m = a + b >> 1; L[m].d < d ? a = m : b = m; } const t = (d - L[a].d) / (L[b].d - L[a].d || 1), p = L[a], q = L[b]; return { x: mix(p[0], q[0], t), y: mix(p[1], q[1], t), s: mix(p[2], q[2], t), w: mix(p[3], q[3], t), i: mix(p.i, q.i, t) }; };
 
-  let hero, scene, road, cv, x, W = 0, big = 1, wait = 0, vis = [0, 1], dpr = 1, d = 0, ox = 0, oy = 0, puffs = [], pt = 0, dark = 0, cd = 1, top = 0, drops = [], dr = 0, clock = 0, bd = null, cad = 0, tired = 0;
+  let hero, scene, road, cv, x, W = 0, big = 1, wait = 0, vis = [0, 1], dpr = 1, d = 0, ox = 0, oy = 0, puffs = [], pt = 0, dark = 0, cd = 1, top = 0, drops = [], dr = 0, clock = 0, bd = null, cad = 0, tired = 0, rode = false;
 
   /* ----- estrada (desenhada uma vez) ----- */
   function layout() {
@@ -182,7 +182,7 @@ window.TAXI = (() => {
   const FILA = [[TX, 0], [W201, 7.8], [W126, 7.8], [W124, 7.8], [S210, 7.8], [W211, 7.8], [null, 7.8]]; let gaps = [];
   function space() { let g = 0; gaps = FILA.map(([M, e], i) => { if (i) g += ((FILA[i - 1][0].len + (M ? M.len : 1.8 * BK)) / 2 + e) / 4.9 * big; return g; }); }
   const first = L[0].d;
-  function start() { d = first; puffs = []; drops = []; wait = 0; bd = null; cad = 0; tired = 0; }
+  function start() { d = first; puffs = []; drops = []; wait = 0; bd = null; cad = 0; tired = 0; rode = false; }
   function spot(e) { // onde está, no ecrã, quem vai na distância e
     const q = find(e), a = find(Math.max(first, e - .25)), b = find(Math.min(Math.max(END, e), e + .25)), gx = b.x - a.x, gz = (b.y - a.y) / SE, gl = Math.hypot(gx, gz) || 1, lane = q.w * q.s * .40 * Math.min(1, Math.max(0, (e - first - 1.2) / 2));
     return { e, q, sz: q.s * big, th: Math.atan2(gz, gx), m: q.s * big * W / 4.9, X: (q.x - gz / gl * lane) * W + ox, Y: (q.y + gx / gl * lane * SE) * W + oy };
@@ -191,12 +191,12 @@ window.TAXI = (() => {
     if (!W) return; dark += ((night ? 1 : 0) - dark) * Math.min(1, dt * 1.6); clock += dt;
     if (still) d = L.find(q => q.i > 10 && q[0] >= mix(vis[0], vis[1], .86)).d; else if (wait > 0) { if ((wait -= dt) <= 0) start(); return; } else d += dt * mix(.75, 1.7, Math.min(1, (d - first) / 3.2));
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(cd, 0, 0, cd, 0, -cd * top);
-    const V = []; let left = false, sp = 1.7; const nb = FILA.length - 1;
+    const V = []; let left = false, sp = 1.7, end = 0; const nb = FILA.length - 1;
     // o ciclista sai do túnel ao ritmo dos carros e vai ficando cansado
-    if (still) bd = d - gaps[nb]; else if (bd === null) { if (d - gaps[nb] > first) bd = d - gaps[nb]; }
-    else { const k = Math.min(1, Math.max(0, (find(bd).x - .27) / (vis[1] - .12 - .27))); tired = k * k * (3 - 2 * k); sp = mix(1.7, .55, tired); bd += dt * sp; cad += dt * mix(13, 6.5, tired); }
-    for (let i = FILA.length - 1; i >= 0; i--) { const e = FILA[i][0] ? d - gaps[i] : bd ?? first; if (e <= first) { left = true; continue; } const p = spot(e); if (p.q.i > 11 && p.q.x - p.sz > vis[1]) continue; left = true; p.M = FILA[i][0]; V.push(p); }
-    if (!left && !still) { wait = 1.2; return; }
+    if (still) bd = d - gaps[nb]; else if (bd === null) { if (!rode && d - gaps[nb] > first) { bd = d - gaps[nb]; rode = true; } }
+    else { const k = Math.min(1, Math.max(0, (find(bd).x - .27) / (vis[1] - .12 - .27))); end = k; tired = k * k * (3 - 2 * k); sp = mix(1.7, .825, tired); bd += dt * sp; cad += dt * mix(13, 6.5, tired); }
+    for (let i = FILA.length - 1; i >= 0; i--) { const bk = !FILA[i][0], e = bk ? bd ?? first : d - gaps[i]; if (e <= first) { if (!bk) left = true; continue; } const p = spot(e); if (p.q.i > 11 && p.q.x - p.sz > vis[1]) { if (bk) bd = null; continue; } if (!bk) left = true; p.M = FILA[i][0]; V.push(p); }
+    if (!left && !still && rode && (bd === null || end > .66)) { d = first; rode = false; } // a volta seguinte começa com o ciclista ainda na reta final
     // fumo do diesel do táxi
     const tx = V.find(p => p.M === TX); pt -= dt; if (tx && pt < 0 && !still) { pt = .16; puffs.push({ x: tx.X - Math.cos(tx.th) * tx.m * 2.7, y: tx.Y - Math.sin(tx.th) * SE * tx.m * 2.7 - tx.m * .3, r: tx.m * .13, m: tx.m, t: 0, vx: -Math.cos(tx.th) * tx.m * .5 }); }
     puffs = puffs.filter(p => (p.t += dt) < 1.1); const smoke = () => { for (const p of puffs) { x.beginPath(); x.arc(p.x + p.vx * p.t, p.y - p.m * .8 * p.t, p.r * (1 + p.t * 2.8), 0, 7); x.fillStyle = `rgba(${dark > .5 ? '150,160,175' : '92,84,74'},${.3 * (1 - p.t / 1.1)})`; x.fill(); } };
@@ -210,6 +210,6 @@ window.TAXI = (() => {
   }
   return {
     init(h) { hero = h; scene = h.querySelector('.scene'); road = h.querySelector('.road'); cv = h.querySelector('.taxi'); x = cv.getContext('2d'); layout(); start(); new ResizeObserver(() => { const w = W; layout(); if (Math.abs(w - W) > 40) start(); }).observe(h); },
-    frame, seek(i, n = 0) { wait = 0; d = L.find(q => q.i >= i).d + gaps[n]; bd = d - gaps[FILA.length - 1] > first ? d - gaps[FILA.length - 1] : null; }, /* para testes */ draw: (i, g, th, m, night = 0) => FILA[i][0] ? car(g, FILA[i][0], th, m, .3, night, 0) : bike(g, th, m, .3, night, 1.13)
+    frame, seek(i, n = 0) { wait = 0; d = L.find(q => q.i >= i).d + gaps[n]; bd = d - gaps[FILA.length - 1] > first ? d - gaps[FILA.length - 1] : null; rode = bd !== null; }, /* para testes */ draw: (i, g, th, m, night = 0) => FILA[i][0] ? car(g, FILA[i][0], th, m, .3, night, 0) : bike(g, th, m, .3, night, 1.13)
   };
 })();
