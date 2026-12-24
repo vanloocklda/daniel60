@@ -44,7 +44,7 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
 .streaks{animation:drift2 30s ease-in-out infinite alternate}
 .jet{position:absolute;width:11%;left:0;top:11%;animation:fly 9s linear 1.5s infinite;opacity:0}
 .ball canvas{width:100%;height:100%}.ball::before{content:"";position:absolute;left:50%;bottom:99%;width:2px;height:150vh;margin-left:-1px;background:#cbb88e}
-.ball{position:absolute;left:calc(var(--l) + 70vw);top:20%;width:27vw;aspect-ratio:1;transform:translateY(-460%);transition:transform 2s cubic-bezier(.3,1.18,.5,1)}
+.ball{position:absolute;left:calc(var(--l) + 70vw);top:20%;width:27vw;aspect-ratio:1;transform:translateY(-460%);transition:transform 3s ease-in}
 .ball+*{z-index:0}
 .lights{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s;mix-blend-mode:screen;pointer-events:none}
 .lights{z-index:1}.folhas{position:absolute;left:-3px;top:-4px;width:34vw;max-width:210px;transform-origin:0 0;animation:sway 7s ease-in-out infinite alternate}
@@ -104,7 +104,7 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
 /* noite: quando o disco toca */
 .night .sky::after,.night .stars{opacity:1}.night .scene .night{opacity:1}.night .scene .side,.night .clouds{opacity:0;transition:opacity 1.4s}.scene .side,.clouds{transition:opacity 1.4s}
 .night .sun{transform:translateY(135%)}
-.night .ball{transform:none}
+.night .ball{transform:none;transition:transform 6.5s cubic-bezier(.3,.4,.35,1)} /* desce devagar, ao seu ritmo */
 .night .lights{opacity:1}
 .night{--tx:var(--cream)}
 .night .std{color:var(--cream)}.night .since{color:#f0c98a}.night .g-p{fill:var(--cream)}
