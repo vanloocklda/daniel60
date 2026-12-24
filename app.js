@@ -33,7 +33,7 @@ function setLang(l) {
   $$('.langs button').forEach(b => b.setAttribute('aria-current', b.dataset.lang === lang));
   const h = $('#hello'); h.hidden = !guest?.n; if (guest?.n) h.textContent = T.hello.replace('{n}', guest.n);
   ROTAS.setText({ countries: T.countries }, { lis: { pt: 'Lisboa', en: 'Lisbon', de: 'Lissabon', it: 'Lisbona' }[lang], opo: 'Porto' });
-  $('#mapLink').href = F.mapa; $('#hotelLink').href = F.hoteis;
+  $('#hotelLink').href = F.hoteis;
   $('#photoLink').href = 'https://wa.me/?text=' + encodeURIComponent(T.photosMsg);
   $('#gcal').href = gcal('20270821', '20270822', T.calTitle, 'Leiria, Portugal', T.rows.map((r, i) => `${F.horas[i]} ${r}`).join('\n'));
   $('#diet').placeholder = T.fDietPh; ['s1', 's2', 's3'].forEach(i => $('#' + i).placeholder = T.fSongPh);

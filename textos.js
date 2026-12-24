@@ -7,8 +7,7 @@ window.FESTA = {
   dia: '2027-08-21',
   // Coluna das horas no painel de partidas (até 8 letras). A primeira hora comanda a contagem decrescente.
   horas: ['12:00', '13:00', 'OPEN BAR', 'DELAYED'],
-  hoteis: 'https://www.google.com/maps/search/hotels+in+Leiria+Portugal',
-  mapa: 'https://www.google.com/maps/search/?api=1&query=Leiria+Portugal'
+  hoteis: 'https://www.google.com/maps/search/hotels+in+Leiria+Portugal'
 };
 
 window.TEXTOS = {
@@ -33,7 +32,7 @@ pt: {
   bus: 'De autocarro', busP: 'Há autocarros todos os dias de Lisboa e do Porto para Leiria.',
   car: 'De carro', carP: 'A morada e o estacionamento seguem mais perto da data. Os Mercedes ficam à sombra. Os outros, logo se vê.',
   sleep: 'Onde dormir', sleepP: 'Agosto é época alta. Se vens de fora, marca cedo. Se precisares de ajuda, diz-me na resposta.',
-  hotels: 'Ver hotéis em Leiria', map: 'Ver Leiria no mapa',
+  hotels: 'Ver hotéis em Leiria',
 
   crateTitle: '60 anos em discos',
   crateP: 'Passa os discos. Uns são do ano em que nasci, outros vieram melhorar o mundo depois.',
@@ -93,7 +92,7 @@ en: {
   bus: 'By coach', busP: 'Coaches run every day from both Lisbon and Porto to Leiria.',
   car: 'By car', carP: 'Address and parking will follow closer to the date. Mercedes get the shade. Everyone else, we’ll see.',
   sleep: 'Where to stay', sleepP: 'August is high season, so book early if you’re travelling. If you need help, tell me in your RSVP.',
-  hotels: 'See hotels in Leiria', map: 'See Leiria on the map',
+  hotels: 'See hotels in Leiria',
 
   crateTitle: '60 years on record',
   crateP: 'Flip through the crate. Some are from the year I was born, others came along later and improved things.',
@@ -153,7 +152,7 @@ de: {
   bus: 'Mit dem Bus', busP: 'Von Lissabon und Porto fahren täglich Busse nach Leiria.',
   car: 'Mit dem Auto', carP: 'Adresse und Parkplätze folgen kurz vor dem Termin. Mercedes stehen im Schatten. Beim Rest sehen wir mal.',
   sleep: 'Übernachten', sleepP: 'Im August ist Hochsaison. Wenn du anreist, buch früh. Falls du Hilfe brauchst, schreib es in deine Antwort.',
-  hotels: 'Hotels in Leiria ansehen', map: 'Leiria auf der Karte',
+  hotels: 'Hotels in Leiria ansehen',
 
   crateTitle: '60 Jahre auf Platte',
   crateP: 'Blätter durch die Kiste. Manche sind aus meinem Geburtsjahr, andere haben die Welt erst später verbessert.',
@@ -213,7 +212,7 @@ it: {
   bus: 'In pullman', busP: 'Ogni giorno ci sono pullman da Lisbona e da Porto per Leiria.',
   car: 'In auto', carP: 'Indirizzo e parcheggio arrivano più avanti. Le Mercedes stanno all’ombra. Per le altre, si vedrà.',
   sleep: 'Dove dormire', sleepP: 'Agosto è alta stagione: se vieni da fuori, prenota presto. Se ti serve aiuto, scrivimelo nella risposta.',
-  hotels: 'Vedi gli hotel a Leiria', map: 'Vedi Leiria sulla mappa',
+  hotels: 'Vedi gli hotel a Leiria',
 
   crateTitle: '60 anni su disco',
   crateP: 'Sfoglia i dischi. Alcuni sono dell’anno in cui sono nato, altri sono arrivati dopo a migliorare le cose.',
