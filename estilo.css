@@ -78,7 +78,7 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
 @keyframes pop{from{transform:scaleY(0)}}
 .since{display:flex;align-items:center;gap:14px;font:700 clamp(12px,3.2vw,22px)/1 Barlow;letter-spacing:.34em;color:#4c5a38;margin:2.2vw 2% 0;transition:color 1.4s}
 
-.deck{position:absolute;z-index:3;left:3vw;bottom:100px;width:0;height:0}
+.deck{position:absolute;z-index:3;left:3vw;bottom:88px;width:0;height:0}
 .record{position:absolute;width:96vw;height:96vw;left:-48vw;top:-48vw;border-radius:50%;transform:scaleY(.68);touch-action:pan-y;animation:slide 1.3s cubic-bezier(.2,.9,.3,1) .5s both}
 @keyframes slide{from{transform:translate(-70%,30%) scaleY(.68)}}
 .grooves{width:100%;height:100%}
@@ -86,13 +86,15 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
 .ringt{font:700 21px Barlow;letter-spacing:.04em;fill:#f7e6c6}
 .shine{position:absolute;inset:1.5%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 4%,#ffffff2e 9%,#fff0 15% 50%,#ffffff24 58%,#fff0 65%);-webkit-mask:radial-gradient(#0000 46%,#000 46.5%);mask:radial-gradient(#0000 46%,#000 46.5%)}
 .ramo{position:absolute;left:-3vw;top:-39vw;width:42vw;max-width:none;pointer-events:none;transform-origin:0 55%;animation:sway 5.5s ease-in-out infinite alternate}
-.press{position:absolute;right:-92vw;bottom:calc(var(--w) - 126px);width:max-content;max-width:62vw;text-align:left;font-size:clamp(22px,6.8vw,44px);line-height:1;color:var(--cream);transform:rotate(-5deg);transition:opacity .5s}
-.press svg{width:44px;margin:4px 0 0 -30px}
-.playing .press{opacity:0;pointer-events:none}
-.when{pointer-events:none;position:absolute;z-index:3;right:20px;bottom:84px;width:41vw;text-align:right;color:var(--cream)}
+/* o convite a carregar segue a borda do disco, a partir das 12h30 */
+.press{--d:96vw;position:absolute;width:calc(var(--d)*1.3);height:calc(var(--d)*1.3);left:calc(var(--d)*-.65);top:calc(var(--d)*-.65);color:var(--cream);pointer-events:none;transition:opacity .5s}
+.press text{font-size:76px;fill:currentColor;pointer-events:auto;cursor:pointer}.press .toque{stroke:#0000;stroke-width:100;pointer-events:stroke;cursor:pointer}
+.press svg{width:100%;height:100%;overflow:visible}
+.playing .press{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.when{pointer-events:none;position:absolute;z-index:3;right:20px;bottom:84px;width:35.5vw;text-align:right;color:var(--cream)}
 .when .place{font:400 clamp(34px,10vw,84px)/1 Anton,Impact;letter-spacing:.07em;margin-right:-.07em}
 .when .d{font:700 clamp(20px,6.1vw,40px)/1.12 Barlow;color:#f0a732;margin-top:6px}.when .d span{display:block;text-wrap:balance}
-.when .w{font-size:clamp(15px,3.9vw,22px)}
+.when .w{font-size:clamp(15px,3.9vw,22px);display:flex;justify-content:flex-end;white-space:nowrap}
 .when .gm{display:none}
 
 /* noite: quando o disco toca */
@@ -115,10 +117,10 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
   .title{width:calc(var(--u)*47.5);top:calc(var(--u)*3)}
   .std{font-size:calc(var(--u)*1.55);margin:0 1% calc(var(--u)*1) 8%}.since{font-size:calc(var(--u)*1.35);margin-top:calc(var(--u)*1)}
   .folhas{width:calc(var(--u)*15)}
-  .deck{left:calc(50vw - var(--u)*38);bottom:calc(var(--u)*13);z-index:3}
+  .deck{left:calc(50vw - var(--u)*38);bottom:calc(var(--u)*11.8);z-index:3}
   .record{width:calc(var(--u)*58);height:calc(var(--u)*58);left:calc(var(--u)*-29);top:calc(var(--u)*-29)}
   .ramo{width:calc(var(--u)*23);left:calc(var(--u)*-12);top:calc(var(--u)*-23)}
-  .press{right:auto;bottom:auto;left:calc(var(--u)*27.5);top:calc(var(--u)*-14.6);font-size:calc(var(--u)*3.9);max-width:none}.press svg{width:calc(var(--u)*4.6);margin:6px 0 0 calc(var(--u)*-3)}
+  .press{--d:calc(var(--u)*58)}
   .when{right:calc(50vw - var(--u)*44);bottom:calc(var(--u)*7);width:calc(var(--u)*46);text-align:right}
   .when .d span{display:inline}
   .when .place{font-size:calc(var(--u)*7.4)}.when .d{font-size:calc(var(--u)*3.5);margin-top:calc(var(--u)*.6);white-space:nowrap}.when .w{font-size:calc(var(--u)*2)}
