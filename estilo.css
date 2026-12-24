@@ -102,8 +102,9 @@ h3{font:400 24px/1.15 Anton,Impact,sans-serif}
 .when .gm{display:none}
 
 /* seta que salta: há mais página para baixo. Some-se quando a pessoa começa a descer */
-.desce{position:absolute;z-index:4;right:calc(20px + 17.75vw - 22px);bottom:74px;width:44px;height:44px;border-radius:50%;background:var(--mustard);color:#0a2733;animation:chega .5s ease-out 4.4s both,quica 1.5s cubic-bezier(.45,0,.55,1) 5s infinite;transition:opacity .35s,visibility .35s}
-.desce svg{width:86%;margin:auto}.desce::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--mustard);animation:onda 1.5s ease-out 5s infinite;opacity:0}
+.desce{position:absolute;z-index:4;right:calc(20px + 17.75vw + 13px);bottom:74px;width:44px;height:44px;border-radius:50%;background:var(--mustard);color:#0a2733;animation:chega .7s ease-out 7s both,quica 1.5s cubic-bezier(.45,0,.55,1) 7.7s infinite;transition:opacity .35s,visibility .35s}
+.desce svg{width:86%;margin:auto}.desce::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--mustard);animation:onda 1.5s ease-out 7.7s infinite;opacity:0}
+.visto .desce{animation-delay:.2s,.9s}.visto .desce::after{animation-delay:.9s}
 .desceu .desce{opacity:0!important;visibility:hidden;animation:none}
 @keyframes chega{from{opacity:0}}
 @keyframes quica{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}

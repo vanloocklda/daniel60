@@ -217,7 +217,7 @@ function loop(now) {
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
 setLang(pref);
-const some = () => body.classList.toggle('desceu', scrollY > 60); addEventListener('scroll', some, { passive: true }); some();
+const some = () => { if (body.classList.toggle('desceu', scrollY > 60)) body.classList.add('visto'); }; addEventListener('scroll', some, { passive: true }); some();
 $('#desce').onclick = () => $(innerWidth < 760 ? '#partidas' : '.deck').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: innerWidth < 760 ? 'start' : 'center' });
 setTimeout(() => body.classList.add('pronto'), 5600); setInterval(count, 1000); requestAnimationFrame(loop);
 })();
