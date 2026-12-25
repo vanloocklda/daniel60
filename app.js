@@ -4,11 +4,11 @@ const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [..
 const root = document.documentElement, body = document.body, F = window.FESTA, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('d60-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('d60-' + k, JSON.stringify(v)); } catch {} } };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-let T, lang; try { ['guest', 'open'].forEach(k => localStorage.removeItem('d60-' + k)); } catch {} // restos de uma versão antiga
+let T, lang; try { ['guest', 'open', 'lang'].forEach(k => localStorage.removeItem('d60-' + k)); } catch {} // restos de uma versão antiga
 
 /* ---------- língua ---------- */
 function setLang(l) {
-  lang = TEXTOS[l] ? l : 'pt'; T = TEXTOS[lang]; root.lang = lang; store.set('lang', lang);
+  lang = TEXTOS[l] ? l : 'pt'; T = TEXTOS[lang]; root.lang = lang;
   $$('[data-t]').forEach(e => { const v = T[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
   $$('.langs button').forEach(b => b.setAttribute('aria-current', b.dataset.lang === lang));
   ROTAS.setText({ countries: T.countries }, { lis: { pt: 'Lisboa', en: 'Lisbon', de: 'Lissabon', it: 'Lisbona' }[lang], opo: 'Porto' });
@@ -214,8 +214,11 @@ function loop(now) {
 }
 
 /* ---------- arranque ---------- */
-$$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
-const pref = store.get('lang') || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => TEXTOS[l]) || 'pt';
+$$('.langs button').forEach(b => b.onclick = () => { store.set('lingua', b.dataset.lang); setLang(b.dataset.lang); });
+// Língua: 1) a que a pessoa escolheu, 2) a do telemóvel, 3) a do país onde está (pelo fuso horário), 4) inglês
+const zona = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+const terra = /^(Europe\/Lisbon|Atlantic\/(Madeira|Azores)|America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Maceio))$/.test(zona) ? 'pt' : /^Europe\/(Berlin|Busingen|Vienna)$/.test(zona) ? 'de' : /^Europe\/(Rome|Vatican|San_Marino)$/.test(zona) ? 'it' : 'en';
+const fala = (navigator.languages?.[0] || navigator.language || '').slice(0, 2).toLowerCase(), pref = TEXTOS[store.get('lingua')] ? store.get('lingua') : TEXTOS[fala] ? fala : terra;
 setLang(pref);
 const some = () => { if (body.classList.toggle('desceu', scrollY > 60)) body.classList.add('visto'); }; addEventListener('scroll', some, { passive: true }); some();
 $('#desce').onclick = () => $(innerWidth < 760 ? '#partidas' : '.deck').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: innerWidth < 760 ? 'start' : 'center' });

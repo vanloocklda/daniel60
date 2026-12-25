@@ -277,7 +277,9 @@ footer{background:var(--deep);padding-bottom:110px;text-align:center;overflow:hi
 .playing .mini::after{margin-left:-6px;clip-path:polygon(0 0,33% 0,33% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
 .tr{flex:1;overflow:hidden}.tr b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{display:block;height:4px;background:#24424d;margin-top:7px;border-radius:2px}.prog i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--mustard);border-radius:2px}
-.bar .btn{padding:8px 16px;white-space:nowrap}
+.bar .btn{padding:6px 16px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.05;text-align:center}.bar .btn small{font-size:13.5px;font-weight:600;color:#fff3d8}
+/* prazo para responder */
+.prazo{width:fit-content;max-width:100%;margin:16px auto 0;padding:11px 18px;border-radius:5px;background:var(--mustard);color:#0a2733;font-size:clamp(18px,5vw,22px);font-weight:700;line-height:1.2;text-align:center;text-wrap:balance}
 @media(max-width:400px){.bar .btn{font-size:15px;padding:8px 13px}.bar{gap:11px}}
 #party{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
 

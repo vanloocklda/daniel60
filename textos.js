@@ -27,7 +27,7 @@ window.TEXTOS = {
 pt: {
   date1: 'Sábado', date2: '21 de agosto de 2027', what: 'Almoço e festa', adults: 'Só para adultos',
   press: 'Carrega no disco', play: 'Pôr o disco a tocar', stop: 'Parar o disco',
-  down: 'Ver mais em baixo', rsvpBtn: 'Confirmar presença',
+  down: 'Ver mais em baixo', rsvpBtn: 'Confirmar presença', rsvpBy: 'até 21 de junho', deadline: 'Responde até 21 de junho de 2027',
 
   boardTitle: 'Horários', left: 'Faltam', days: 'dias', hours: 'horas', mins: 'min', secs: 'seg',
   rows: ['CHECK-IN', 'ALMOÇO', 'FESTA', 'IR PARA CASA'],
@@ -75,7 +75,7 @@ pt: {
 en: {
   date1: 'Saturday', date2: '21 August 2027', what: 'Lunch and party', adults: 'Adults only',
   press: 'Press the record', play: 'Play the record', stop: 'Stop the record',
-  down: 'See more below', rsvpBtn: 'Send your RSVP',
+  down: 'See more below', rsvpBtn: 'Send your RSVP', rsvpBy: 'by 21 June', deadline: 'Please reply by 21 June 2027',
 
   boardTitle: 'Timetable', left: 'Time to party', days: 'days', hours: 'hours', mins: 'min', secs: 'sec',
   rows: ['CHECK-IN', 'LUNCH', 'PARTY', 'GOING HOME'],
@@ -123,7 +123,7 @@ en: {
 de: {
   date1: 'Samstag', date2: '21. August 2027', what: 'Mittagessen und Party', adults: 'Nur für Erwachsene',
   press: 'Drück auf die Platte', play: 'Platte abspielen', stop: 'Platte anhalten',
-  down: 'Weiter nach unten', rsvpBtn: 'Zu- oder absagen',
+  down: 'Weiter nach unten', rsvpBtn: 'Zu- oder absagen', rsvpBy: 'bis 21. Juni', deadline: 'Bitte antworte bis zum 21. Juni 2027',
 
   boardTitle: 'Zeitplan', left: 'Noch', days: 'Tage', hours: 'Std.', mins: 'Min.', secs: 'Sek.',
   rows: ['CHECK-IN', 'MITTAGESSEN', 'PARTY', 'HEIMREISE'],
@@ -171,7 +171,7 @@ de: {
 it: {
   date1: 'Sabato', date2: '21 agosto 2027', what: 'Pranzo e festa', adults: 'Solo per adulti',
   press: 'Premi sul disco', play: 'Fai suonare il disco', stop: 'Ferma il disco',
-  down: 'Continua sotto', rsvpBtn: 'Rispondi all’invito',
+  down: 'Continua sotto', rsvpBtn: 'Rispondi all’invito', rsvpBy: 'entro il 21 giugno', deadline: 'Rispondi entro il 21 giugno 2027',
 
   boardTitle: 'Orari', left: 'Mancano', days: 'giorni', hours: 'ore', mins: 'min', secs: 'sec',
   rows: ['CHECK-IN', 'PRANZO', 'FESTA', 'VERSO CASA'],
