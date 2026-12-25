@@ -58,7 +58,7 @@ pt: {
   rsvpTitle: 'Vens à festa?',
   rsvpP: 'Responde aqui e carrega no botão. O WhatsApp abre com tudo escrito: escolhe o meu contacto e envia.',
   fName: 'Quem responde?', fSat: 'Sábado, 21 de agosto: almoço e festa',
-  yes: 'Vou', no: 'Não posso',
+  yes: 'Vou', no: 'Infelizmente não posso',
   fWith: 'Nome da {i}.ª pessoa', fCount: 'Quantas pessoas vêm contigo?', less: 'Menos uma pessoa', more: 'Mais uma pessoa',
   fStay: 'Precisas de ajuda com o alojamento?', sYes: 'Sim', sNo: 'Não',
   fDiet: 'Alergias ou restrições alimentares', fDietPh: 'Se não houver, deixa em branco',
@@ -67,7 +67,7 @@ pt: {
   preview: 'O que vou receber', send: 'Enviar pelo WhatsApp', copy: 'Copiar a resposta', copied: 'Resposta copiada',
   errName: 'Escreve o teu nome.', errSat: 'Escolhe se vens no sábado.', errWith: 'Falta o nome desta pessoa.', errSongs: 'Escolhe pelo menos uma música.',
   after: 'A resposta só chega depois de carregares em enviar no WhatsApp. Se mudares de ideias, responde outra vez: conta a última.',
-  m: { hi: 'Olá Daniel! Resposta de {n}:', sat: 'Sábado, 21 de agosto', yes: 'vamos! ({c})', yes1: 'vou!', no: 'não dá', people: 'pessoas', with: 'Comigo', stay: 'Preciso de ajuda com o alojamento.', diet: 'Alergias/restrições', songs: 'Músicas' },
+  m: { hi: 'Olá Daniel! Resposta de {n}:', sat: 'Sábado, 21 de agosto', yes: 'vamos! ({c})', yes1: 'vou!', no: 'infelizmente não posso', people: 'pessoas', with: 'Comigo', stay: 'Preciso de ajuda com o alojamento.', diet: 'Alergias/restrições', songs: 'Músicas' },
 
   cal: 'Juntar ao calendário', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -106,7 +106,7 @@ en: {
   rsvpTitle: 'Are you coming?',
   rsvpP: 'Answer here and press the button. WhatsApp opens with everything written: pick me from your contacts and send.',
   fName: 'Who’s answering?', fSat: 'Saturday 21 August: lunch and party',
-  yes: 'I’ll be there', no: 'I can’t',
+  yes: 'I’ll be there', no: 'Unfortunately I can’t',
   fWith: 'Name of person {i}', fCount: 'How many people are coming with you?', less: 'One person fewer', more: 'One person more',
   fStay: 'Do you need help finding a place to stay?', sYes: 'Yes', sNo: 'No',
   fDiet: 'Allergies or dietary needs', fDietPh: 'Leave blank if none',
@@ -115,7 +115,7 @@ en: {
   preview: 'What I’ll receive', send: 'Send on WhatsApp', copy: 'Copy the reply', copied: 'Reply copied',
   errName: 'Write your name.', errSat: 'Choose whether you’re coming on Saturday.', errWith: 'This person’s name is missing.', errSongs: 'Pick at least one song.',
   after: 'Your reply only arrives once you press send in WhatsApp. Changed your mind? Reply again: the latest one counts.',
-  m: { hi: 'Hi Daniel! Reply from {n}:', sat: 'Saturday 21 August', yes: 'we’ll be there! ({c})', yes1: 'I’ll be there!', no: 'can’t make it', people: 'people', with: 'With me', stay: 'I need help finding a place to stay.', diet: 'Allergies/diet', songs: 'Songs' },
+  m: { hi: 'Hi Daniel! Reply from {n}:', sat: 'Saturday 21 August', yes: 'we’ll be there! ({c})', yes1: 'I’ll be there!', no: 'unfortunately I can’t make it', people: 'people', with: 'With me', stay: 'I need help finding a place to stay.', diet: 'Allergies/diet', songs: 'Songs' },
 
   cal: 'Add to calendar', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -154,7 +154,7 @@ de: {
   rsvpTitle: 'Bist du dabei?',
   rsvpP: 'Antworte hier und drück auf den Knopf. WhatsApp öffnet sich mit dem fertigen Text: such meinen Kontakt aus und schick ihn ab.',
   fName: 'Wer antwortet?', fSat: 'Samstag, 21. August: Mittagessen und Party',
-  yes: 'Ich komme', no: 'Ich kann nicht',
+  yes: 'Ich komme', no: 'Leider kann ich nicht',
   fWith: 'Name der {i}. Person', fCount: 'Wie viele Personen kommen mit dir?', less: 'Eine Person weniger', more: 'Eine Person mehr',
   fStay: 'Brauchst du Hilfe bei der Unterkunft?', sYes: 'Ja', sNo: 'Nein',
   fDiet: 'Allergien oder Ernährungswünsche', fDietPh: 'Wenn nichts, leer lassen',
@@ -163,7 +163,7 @@ de: {
   preview: 'Was ich bekomme', send: 'Per WhatsApp senden', copy: 'Antwort kopieren', copied: 'Antwort kopiert',
   errName: 'Schreib deinen Namen.', errSat: 'Wähl aus, ob du am Samstag kommst.', errWith: 'Hier fehlt der Name.', errSongs: 'Such dir mindestens einen Song aus.',
   after: 'Die Antwort kommt erst an, wenn du in WhatsApp auf Senden drückst. Doch anders? Antworte einfach noch mal: Die letzte zählt.',
-  m: { hi: 'Hallo Daniel! Antwort von {n}:', sat: 'Samstag, 21. August', yes: 'wir kommen! ({c})', yes1: 'ich komme!', no: 'klappt leider nicht', people: 'Personen', with: 'Mit mir', stay: 'Ich brauche Hilfe bei der Unterkunft.', diet: 'Allergien/Ernährung', songs: 'Songs' },
+  m: { hi: 'Hallo Daniel! Antwort von {n}:', sat: 'Samstag, 21. August', yes: 'wir kommen! ({c})', yes1: 'ich komme!', no: 'leider kann ich nicht', people: 'Personen', with: 'Mit mir', stay: 'Ich brauche Hilfe bei der Unterkunft.', diet: 'Allergien/Ernährung', songs: 'Songs' },
 
   cal: 'In den Kalender', gcal: 'Google Kalender', calTitle: 'Daniel 60. Still Playing.'
 },
@@ -202,7 +202,7 @@ it: {
   rsvpTitle: 'Vieni alla festa?',
   rsvpP: 'Rispondi qui e premi il pulsante. WhatsApp si apre con il testo già scritto: scegli il mio contatto e invia.',
   fName: 'Chi risponde?', fSat: 'Sabato 21 agosto: pranzo e festa',
-  yes: 'Ci sarò', no: 'Non posso',
+  yes: 'Ci sarò', no: 'Purtroppo non posso',
   fWith: 'Nome della {i}ª persona', fCount: 'Quante persone vengono con te?', less: 'Una persona in meno', more: 'Una persona in più',
   fStay: 'Ti serve aiuto per l’alloggio?', sYes: 'Sì', sNo: 'No',
   fDiet: 'Allergie o esigenze alimentari', fDietPh: 'Se non ce ne sono, lascia vuoto',
@@ -211,7 +211,7 @@ it: {
   preview: 'Quello che riceverò', send: 'Invia su WhatsApp', copy: 'Copia la risposta', copied: 'Risposta copiata',
   errName: 'Scrivi il tuo nome.', errSat: 'Scegli se vieni sabato.', errWith: 'Manca il nome di questa persona.', errSongs: 'Scegli almeno una canzone.',
   after: 'La risposta arriva solo quando premi invia su WhatsApp. Hai cambiato idea? Rispondi di nuovo: vale l’ultima.',
-  m: { hi: 'Ciao Daniel! Risposta di {n}:', sat: 'Sabato 21 agosto', yes: 'ci saremo! ({c})', yes1: 'ci sarò!', no: 'non posso', people: 'persone', with: 'Con me', stay: 'Mi serve aiuto per l’alloggio.', diet: 'Allergie/dieta', songs: 'Canzoni' },
+  m: { hi: 'Ciao Daniel! Risposta di {n}:', sat: 'Sabato 21 agosto', yes: 'ci saremo! ({c})', yes1: 'ci sarò!', no: 'purtroppo non posso', people: 'persone', with: 'Con me', stay: 'Mi serve aiuto per l’alloggio.', diet: 'Allergie/dieta', songs: 'Canzoni' },
 
   cal: 'Aggiungi al calendario', gcal: 'Google Calendar', calTitle: 'Daniel 60. Still Playing.'
 }
