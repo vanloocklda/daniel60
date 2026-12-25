@@ -118,14 +118,14 @@ function drag(d) { let sx, sy, ox, oy, vx = 0, lx; d.onpointerdown = e => { d.se
   d.onpointerup = d.onpointercancel = () => { if (sx == null) return; sx = null; d.classList.remove('drag'); const W = d.parentNode.clientWidth / 2 - 60, x = parseFloat(d.style.getPropertyValue('--x')), y = parseFloat(d.style.getPropertyValue('--y')); d.style.setProperty('--x', Math.max(-W, Math.min(W, x + vx * 5)) + 'px'); d.style.setProperty('--y', Math.max(-150, Math.min(150, y)) + 'px'); d.style.setProperty('--r', (Math.random() * 16 - 8) + 'deg'); vx = 0; }; }
 
 /* ---------- resposta ---------- */
-const A = Object.assign({}, store.get('draft')?.a); delete A.x; delete A.xN; delete A.satN; if (A.v !== 3) { A.v = 3; A.names = []; } A.com ||= 0; /* com: quantas pessoas vêm com quem responde */ const IN = ['name', 'diet', 's1', 's2', 's3', 'msg'];
+const A = Object.assign({}, store.get('draft')?.a); delete A.x; delete A.xN; delete A.satN; if (A.v !== 3) { A.v = 3; A.names = []; } if (A.sat === 'T') delete A.sat; A.com ||= 0; /* com: quantas pessoas vêm com quem responde */ const IN = ['name', 'diet', 's1', 's2', 's3', 'msg'];
 { const d = store.get('draft')?.v; if (d) IN.forEach(i => { if (d[i]) $('#' + i).value = d[i]; }); }
 function picks() {
-  $$('.pick').forEach(p => { const g = p.dataset.g, opts = g === 'stay' ? [['S', T.sYes], ['N', T.sNo]] : [['S', T.yes], ['N', T.no], ['T', T.maybe]];
+  $$('.pick').forEach(p => { const g = p.dataset.g, opts = g === 'stay' ? [['S', T.sYes], ['N', T.sNo]] : [['S', T.yes], ['N', T.no]];
     p.replaceChildren(...opts.map(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', A[g] === v); b.onclick = () => { A[g] = v; $$('button', p).forEach(o => o.setAttribute('aria-pressed', o === b)); const er = $('#e-' + g); if (er) er.hidden = true; counts(); update(); }; return b; })); });
   $$('.count').forEach(d => { const g = d.dataset.c, o = el('output', '', A.com); const mk = (s, l, k) => { const b = el('button', '', s); b.type = 'button'; b.ariaLabel = l; b.onclick = () => { A.com = Math.max(0, Math.min(7, A.com + k)); o.textContent = A.com; comp(); update(); }; return b; }; d.replaceChildren(el('span', '', T.fCount), mk('−', T.less, -1), o, mk('+', T.more, 1)); }); counts();
 }
-const going = () => ['S', 'T'].includes(A.sat), extras = () => going() ? A.com : 0;
+const going = () => A.sat === 'S', extras = () => going() ? A.com : 0;
 const counts = () => { $$('.count').forEach(d => d.hidden = !going()); if (!going()) $('#e-songs').hidden = true; comp(); };
 function comp() { // um campo de nome por cada pessoa a mais
   const w = $('#comp'), n = extras(); w.hidden = !n; while (w.children.length > n) w.lastChild.remove();
@@ -135,7 +135,7 @@ function comp() { // um campo de nome por cada pessoa a mais
 const mates = () => Array.from({ length: extras() }, (_, i) => (A.names[i] || '').trim());
 const val = i => $('#' + i).value.trim();
 function message() {
-  const m = T.m, n = val('name') || '…', st = (g) => { const v = A[g], k = A.com + 1; return v === 'S' ? (k > 1 ? m.yes.replace('{c}', `${k} ${m.people}`) : m.yes1) : v === 'N' ? m.no : v === 'T' ? m.maybe + (k > 1 ? ` (${k} ${m.people})` : '') : '…'; };
+  const m = T.m, n = val('name') || '…', st = (g) => { const v = A[g], k = A.com + 1; return v === 'S' ? (k > 1 ? m.yes.replace('{c}', `${k} ${m.people}`) : m.yes1) : v === 'N' ? m.no : '…'; };
   const L = [m.hi.replace('{n}', n), `${m.sat}: ${st('sat')}`];
   const ma = mates().filter(Boolean); if (ma.length) L.push(`${m.with}: ${ma.join(', ')}`);
   if (A.stay === 'S') L.push(m.stay); if (val('diet')) L.push(`${m.diet}: ${val('diet')}`);
